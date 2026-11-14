@@ -1,7 +1,8 @@
 # State
 
-**Updated: 2026-11-13 20:25 America/New_York — phase: awaiting Richard's brief.
-Engine is Unreal 5.8.3. No SNAKE code exists and nothing has been built.**
+**Updated: 2026-11-13 20:20 America/New_York — phase: awaiting Richard's brief.
+Engine is Unreal 5.8.3. No SNAKE code exists and nothing has been built. Isolation
+rules are agreed; see `docs/ISOLATION.md`.**
 
 Read this first on every resume. The full charter is `docs/CHARTER.md`; decisions are
 `docs/DECISIONS.md`; the working log is `docs/DAILY.md`.
@@ -21,16 +22,19 @@ Read this first on every resume. The full charter is `docs/CHARTER.md`; decision
 - `~/dev/home-invasion-godot` is the retired Godot version of the other game. Leave it
   alone; it has uncommitted probe files that are not ours.
 
-## The shared machine is the main operational risk
+## Isolation from the Intruder game — rules in `docs/ISOLATION.md`
 
-- Two sessions share this box, the engine, and the GPU. Measured at 20:14:
-  two `UnrealEditor` processes for HIUnreal and a load average of **9.1 on 4 cores**.
-- HIUnreal's capture script kills `UnrealEditor` **by process name**. A SNAKE capture
-  must never do that while HIUnreal is running: scope kills to a SNAKE pidfile or skip
-  the kill entirely.
-- Do not start SNAKE Unreal builds or captures while the other session is active without
-  first checking `pgrep -a UnrealEditor` and `uptime`. Shader compilation and captures
-  compete for the same 4 cores and the GPU. Cheap, non-GPU work is always safe.
+- The Intruder project is `/data/projects/HIUnreal`; SNAKE is this repository, on `/`.
+  Separate project, modules (`Snake`, `SnakeSim`), logs, pidfile and git. **Never kill
+  by process name**; kill only the pid in `snake/.run/editor.pid` after checking its
+  cmdline names this repository.
+- `/data/UnrealEngine` is a **source** tree and builds write its `Intermediate` caches.
+  SNAKE builds only `SnakeEditor` with `-NoEngineChanges` (flag verified in UBT source),
+  never rebuilds the engine, and never builds or captures while the Intruder editor or a
+  build is running. `nice -n 10`.
+- Measured at 20:14–20:18: two `UnrealEditor` processes for HIUnreal and load ~9 on
+  4 cores. Compute is physically shared; SNAKE yields and labels any contended
+  measurement. File and process isolation is complete.
 
 ## Known-good on this engine (measured in the sibling project, not yet by SNAKE)
 

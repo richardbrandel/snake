@@ -29,3 +29,13 @@ One short entry per work block. Newest last.
   processes, load 9.1 on 4 cores). SNAKE captures must not kill `UnrealEditor` by name,
   and must check before taking the GPU.
 - Still no build: waiting for the brief, as instructed.
+
+## 2026-11-13 — isolation agreed for the shared Unreal machine
+
+- Richard asked whether SNAKE can coexist with the Intruder game. Yes: separate project,
+  modules, logs, pidfile and git; never kill `UnrealEditor` by name; builds are
+  project-only with `-NoEngineChanges` and scheduled around the other session.
+- The engine is a **source** tree, so builds write shared `Engine/Intermediate` caches
+  (measured: files there carry today's timestamps). That is the one shared writable
+  surface; it is why SNAKE never rebuilds engine targets and never builds concurrently.
+- Still no SNAKE code: awaiting the brief.
