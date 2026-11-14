@@ -1,0 +1,6 @@
+# Godot import cache and machine-local state
+.godot/
+
+# capture scratch
+*.tmp
+captures/*.tmp
