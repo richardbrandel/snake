@@ -64,3 +64,7 @@ One short entry per work block. Newest last.
   Moving the sink openings onto the counters made the snake's head visible above the
   basins, but the room camera still frames mostly the victim; noted as a framing limit,
   not a gameplay bug.
+
+- 22:04: with the sibling editor exited, `./run.sh` reached `Starting Game` and brought
+  `/Engine/Maps/Entry` up for play in a window; it ran until the 50 s test timeout, with
+  no errors. The desktop path is now verified end to end.

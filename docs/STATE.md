@@ -1,8 +1,7 @@
 # State
 
-**Updated: 2026-11-14 02:45 America/New_York — playable prototype, offscreen-verified.
-The windowed desktop launch is built but not yet proven end-to-end: the first attempt was
-SIGTERM'd 4 seconds in while the sibling Intruder session was running.**
+**Updated: 2026-11-14 03:05 UTC / 22:05 America/New_York — playable prototype, verified
+offscreen and through the windowed desktop launcher.**
 
 Read this first on every resume. The charter is `docs/CHARTER.md`; decisions are
 `docs/DECISIONS.md`; the build log is `docs/DAILY.md`.
@@ -75,6 +74,7 @@ whole capture takes ~20–30 s. This timing is machine-specific.
 | return to sewer | `captures/return3.png` shows the hub and the "slip back into the dark" line |
 | body continuity | no `SNAKE INVARIANT body discontinuity` warnings in the room logs |
 | icons | `assets/snake_icon.png`; `~/Desktop/Snake.desktop` is executable and trusted |
+| windowed desktop launch | `./run.sh` at 22:04: `Game Engine Initialized` -> `Starting Game` -> `Bringing World /Engine/Maps/Entry up for play`; 50 s run, exit only from the test timeout, no errors |
 
 ## Known issues / limits
 
@@ -84,8 +84,8 @@ whole capture takes ~20–30 s. This timing is machine-specific.
    not a crash. Offscreen captures survive because they finish before/around such a kill.
    A packaged game named `Snake` would not match `pkill UnrealEditor`; packaging was not
    attempted.
-2. **Windowed launch unverified to gameplay.** The offscreen `-game -RenderOffscreen`
-   path is verified; `run.sh` differs only by `-windowed`, but the one attempt was killed.
+2. **Windowed launch verified 2026-11-14 22:04**, but the sibling capture can still kill
+   it by name. Retest was clean once the Intruder editor had exited.
 3. **Victim meshes are the UE template "Simple" mannequins**, untextured white. They read
    as mannequins, not people; custom characters were out of scope for this block.
 4. **Room-camera framing varies by room**; in the sink rooms the counter hides most of
@@ -101,8 +101,6 @@ whole capture takes ~20–30 s. This timing is machine-specific.
 
 ## Next
 
-- Retry the desktop launch when no `UnrealEditor` process is running; if it reaches the
-  street, update this file.
 - If the icon must survive the sibling's captures, package a Linux build (binary name
   `Snake`) and point the desktop entry at it.
-- Polish pass: frame each room camera, add a title/ending beat, tune audio.
+- Polish pass: frame each room camera, add a title/ending beat, tune audio by ear.
