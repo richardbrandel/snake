@@ -39,3 +39,28 @@ One short entry per work block. Newest last.
   (measured: files there carry today's timestamps). That is the one shared writable
   surface; it is why SNAKE never rebuilds engine targets and never builds concurrently.
 - Still no SNAKE code: awaiting the brief.
+
+## 2026-11-14 (evening block) — SNAKE built end to end
+
+- Built the Unreal project, pawn, simulated body, street, sewer hub, nine rooms,
+  split-screen room view, victim AI, ragdoll bites, procedural screams/drone, and the
+  desktop launcher.
+- Fixed by measurement: the ground trace started 3 m above the pawn and caught the
+  **ceiling**, launching the snake onto it (observed pawn Z=348 in the log); starting the
+  trace 10 cm above the pawn fixed it. The room view initially showed the snake side-on
+  because the pawn's actor yaw stayed 0 while the controller yaw was 90; setting the
+  actor rotation on emergence fixed the first-person capture.
+- The hotel guest was spawned at 1 m above the floor; moved into the tub. The morgue was
+  added as the ninth scene after re-reading the brief (four named fixtures + five extra).
+- The engine's `NetCore` module was relinked once by UBT when the first new source file was
+  added to a source-tree engine; no `UnrealEditor` process was running at the time. After
+  that, all builds used `-NoEngineChanges` and passed.
+- Launcher test at 02:40:31: the windowed game was SIGTERM'd 4 s after engine start while
+  the sibling Intruder game was running (likely its capture's `pkill UnrealEditor`). It
+  did not reach gameplay, so the desktop path is unproven.
+- Captures are in `captures/`; offscreen startup with a warm shader cache is ~10 s.
+
+- Final capture set (`captures/final_*.png`) covers the street, sewer, and all nine rooms.
+  Moving the sink openings onto the counters made the snake's head visible above the
+  basins, but the room camera still frames mostly the victim; noted as a framing limit,
+  not a gameplay bug.

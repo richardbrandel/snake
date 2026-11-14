@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Snake
+Comment=A very short animal with a very large mouth
+Exec=/home/richard/Documents/deepseek-harness/default-workspace/snake/run.sh
+Icon=/home/richard/Documents/deepseek-harness/default-workspace/snake/assets/snake_icon.png
+Terminal=false
+Categories=Game;
+StartupNotify=false

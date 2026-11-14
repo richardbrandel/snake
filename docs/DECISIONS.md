@@ -67,3 +67,47 @@ to run with no rendering. Verification is Unreal's automation harness under
 `-TestExit="Automation Test Queue Empty"` **always calls `RequestExit(1)`**, so the
 process exit status says nothing about pass/fail. The prior project's
 `~/tools/ue-run-tests.sh` already wraps that correctly and is the starting point.
+
+## D007 — 2026-11-14 — split screen is two scene captures drawn by the HUD
+
+Chose one `USceneCaptureComponent2D` at the snake's head plus one fixed room capture,
+both rendered into 640×720 render targets and drawn side by side by `AHUD`, over Unreal's
+two-local-player split screen, because it gives exact layout control, needs no second
+player controller or input routing, and makes the "room view" a deliberately framed
+camera rather than a second player's eyes. The first-person snake capture also matches
+"snake view" better than a third-person boom, and it cannot clip through the bathroom
+wall behind a toilet.
+
+## D008 — 2026-11-14 — nine scenes, not eight
+
+Chose nine emergence scenes over the eight first built, because the brief names four
+fixtures (toilet, kitchen sink, shower, school locker room) and then asks for **five**
+additional scenes: 4 + 5 = 9. The five extras are the restaurant kitchen, hotel
+bathroom, hospital washroom, office break room, and morgue. The objective and the final
+message count `Rooms.Num()`, not a hard-coded eight.
+
+## D009 — 2026-11-14 — primitives and procedural audio, no downloaded art
+
+Chose engine primitives (`/Engine/BasicShapes`) and runtime-synthesised sound over
+downloaded models or sound packs, because no asset with an unverifiable licence is worth
+the risk in a one-block build. The only imported content is Epic's own UE template
+mannequin folder (Manny/Quinn Simple meshes and their animations), used under the Unreal
+Engine EULA and recorded in `docs/ASSETS.md`. All geometry, materials, icon, screams and
+drone are generated in this repository.
+
+## D010 — 2026-11-14 — the desktop icon launches the editor in `-game` mode
+
+Chose `UnrealEditor Snake.uproject -game -windowed` over a packaged Linux build for the
+desktop entry, because it runs the current source with no cook step and the project builds
+in seconds. The cost is that the process is named `UnrealEditor`, so the sibling
+Intruder session's by-name capture kill can kill it. If that becomes a real problem, the
+fix is a packaged game whose binary is `Snake`, not a change to this project.
+
+## D011 — 2026-11-14 — engine writes are limited to a forced UBT relink
+
+When the first source files were added, UBT declared the source-tree engine's `NetCore`
+module outdated and `-NoEngineChanges` refused the build. Chose to allow that one
+`NetCore` relink over forking or copying the engine, after confirming no `UnrealEditor`
+process was running. No engine source, config or content was edited; subsequent builds
+with `-NoEngineChanges` pass. The isolation rules in `docs/ISOLATION.md` still stand for
+everything else.

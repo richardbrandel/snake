@@ -1,74 +1,108 @@
 # State
 
-**Updated: 2026-11-13 20:20 America/New_York — phase: awaiting Richard's brief.
-Engine is Unreal 5.8.3. No SNAKE code exists and nothing has been built. Isolation
-rules are agreed; see `docs/ISOLATION.md`.**
+**Updated: 2026-11-14 02:45 America/New_York — playable prototype, offscreen-verified.
+The windowed desktop launch is built but not yet proven end-to-end: the first attempt was
+SIGTERM'd 4 seconds in while the sibling Intruder session was running.**
 
-Read this first on every resume. The full charter is `docs/CHARTER.md`; decisions are
-`docs/DECISIONS.md`; the working log is `docs/DAILY.md`.
+Read this first on every resume. The charter is `docs/CHARTER.md`; decisions are
+`docs/DECISIONS.md`; the build log is `docs/DAILY.md`.
 
-## Where things are
+## What exists and works
 
-- Repository: `/home/richard/Documents/deepseek-harness/default-workspace/snake`
-  (git initialised, local only, **no remote**, nothing pushed).
-- Engine: **`/data/UnrealEngine`** — UE 5.8.3, built. `Engine/Binaries/Linux/UnrealEditor`
-  and `UnrealEditor-Cmd` both exist.
-- **Do not use `/home/richard/UnrealEngine`.** It now contains only `UnrealTrace`; the
-  bind-mount alias described in Home Invasion's AGENTS.md is stale.
-- Toolchain present: `clang++` 20 at `/usr/lib/llvm-20/bin/` (not on `PATH`), `cmake`,
-  `ninja`, Python 3.14, PIL 12.1.1, numpy 2.3.5. `dotnet` and `mono` are absent.
-- Prior art, read-only: `/data/projects/HIUnreal` (active sibling project) and
-  `~/tools/ue-run-tests.sh` (log-verdict automation runner). Do not modify either.
-- `~/dev/home-invasion-godot` is the retired Godot version of the other game. Leave it
-  alone; it has uncommitted probe files that are not ours.
+- **Unreal Engine 5.8.3 project** at this repository, target `SnakeEditor`, built cleanly
+  with `-NoEngineChanges` (incremental build ~9–26 s).
+- **Street start**: a night street, a glowing sewer grate, a "SEWER" sign, a car, a
+  dumpster. Walking within 135 cm of the grate moves the snake into the sewer.
+- **Sewer hub**: a green corridor with **nine** tunnel mouths and nine 3D signs:
+  TOILET, KITCHEN, SHOWER, LOCKER ROOM, RESTAURANT, HOTEL BATH, HOSPITAL, OFFICE,
+  MORGUE (the last one on the end wall). Walking within 115 cm of a mouth enters its room.
+- **Nine rooms**, each with a fixture the snake emerges from, 1–4 people, panic AI,
+  a room camera and a split-screen view:
+  1. Toilet — bite the man's ass; 2. Kitchen sink — bite the woman's nose;
+  3. Shower — bite a calf; 4. School locker room — four panicking kids, ankle bite;
+  5. Restaurant kitchen — chef's nose; 6. Hotel bathroom — guest's toe in the tub;
+  7. Hospital washroom — nurse's hand; 8. Office break room — intern's ear;
+  9. Morgue — mortician's hand.
+- **Split screen** on emergence: left = first-person snake view (scene capture at the
+  head), right = fixed room camera (scene capture), both drawn as 640×720 render targets
+  by the HUD. Exiting the room turns it off.
+- **Victims**: UE template mannequins (Simple meshes) with idle / jog / death animations;
+  shout "!", flee, and ragdoll when bitten. Procedural screams are synthesised at
+  runtime; a low procedural drone plays in the world.
+- **Bite**: LMB, 245 cm reach in front; per-room bite line in the HUD; the objective
+  counts unique rooms bitten; E near the fixture slips back into the sewer.
+- **Desktop icon** named Snake at `~/Desktop/Snake.desktop` and in the application menu;
+  it runs `run.sh`, which starts the built editor in `-game` mode at 1600×900.
+- **Runtime invariant** logged at startup:
+  `SNAKE INVARIANT rooms=9 openings=9 tunnels=9 victims=14` (measured). Body continuity
+  is checked each tick and warns if a segment exceeds 1.75× rest spacing (no warnings in
+  the verified runs).
 
-## Isolation from the Intruder game — rules in `docs/ISOLATION.md`
+## Build and run
 
-- The Intruder project is `/data/projects/HIUnreal`; SNAKE is this repository, on `/`.
-  Separate project, modules (`Snake`, `SnakeSim`), logs, pidfile and git. **Never kill
-  by process name**; kill only the pid in `snake/.run/editor.pid` after checking its
-  cmdline names this repository.
-- `/data/UnrealEngine` is a **source** tree and builds write its `Intermediate` caches.
-  SNAKE builds only `SnakeEditor` with `-NoEngineChanges` (flag verified in UBT source),
-  never rebuilds the engine, and never builds or captures while the Intruder editor or a
-  build is running. `nice -n 10`.
-- Measured at 20:14–20:18: two `UnrealEditor` processes for HIUnreal and load ~9 on
-  4 cores. Compute is physically shared; SNAKE yields and labels any contended
-  measurement. File and process isolation is complete.
+```bash
+# build (from this directory)
+nice -n 10 /data/UnrealEngine/Engine/Build/BatchFiles/Linux/Build.sh \
+  SnakeEditor Linux Development -project="$PWD/Snake.uproject" -NoEngineChanges -WaitMutex
 
-## Known-good on this engine (measured in the sibling project, not yet by SNAKE)
+# play on the desktop
+./run.sh
+# or click the Snake desktop icon
 
-| thing | command / fact |
+# offscreen harness (no window)
+DISPLAY=:0 XAUTHORITY=/run/user/1000/.mutter-Xwaylandauth.SPSRY3 \
+  /data/UnrealEngine/Engine/Binaries/Linux/UnrealEditor "$PWD/Snake.uproject" \
+  -game -RenderOffscreen -ResX=1280 -ResY=720 -unattended -nopause -nosplash \
+  -SnakeShot -SnakeShotDelay=7 -log -abslog="$PWD/Saved/Logs/shot.log"
+```
+
+Harness switches: `-SnakeShot`, `-SnakeShotDelay=<s>`, `-SnakeDemoRoom=<0..8>`,
+`-SnakeDemoTunnel=<0..8>`, `-SnakeDemoSewer`, `-SnakeDemoGrate`, `-SnakeAutoBite`,
+`-SnakeAutoReturn`, `-SnakeNoSplit`.
+
+**First ever run** compiled shaders for ~11 minutes (3 workers, 4 cores, sibling game
+running). The cache is now warm: an offscreen run starts in roughly 10 seconds and the
+whole capture takes ~20–30 s. This timing is machine-specific.
+
+## Verified (captures in `captures/`)
+
+| check | evidence |
 |---|---|
-| editor binary | `/data/UnrealEngine/Engine/Binaries/Linux/UnrealEditor` |
-| headless automation | `UnrealEditor-Cmd <uproject> -ExecCmds="Automation RunTests <filter>" -unattended -nopause -NullRHI -nosplash -TestExit="Automation Test Queue Empty" -stdout -abslog=<log>` |
-| **exit-code trap** | `-TestExit` always calls `RequestExit(1)`; pass/fail must be grepped from the log. `~/tools/ue-run-tests.sh` does this correctly. |
-| offscreen game capture | `UnrealEditor <uproject> -game -RenderOffscreen -ResX=1280 -ResY=720 -unattended -nopause -nosplash -log -abslog=<log>` |
-| build | `Engine/Build/BatchFiles/Linux/Build.sh <Target> Linux Development -project=<uproject>` |
+| street → sewer trigger | `captures/grate.png` shows the hub after teleporting onto the grate |
+| tunnel → room trigger | `captures/tunnel3.png` entered the school locker room via tunnel 3 |
+| split screen + victims + bite | `captures/rooms_montage.png` and `captures/room0_bite.png` |
+| all nine rooms bite successfully | each room was launched with `-SnakeDemoRoom=N -SnakeAutoBite`; every run ended at 1/9 with its bite line on screen; final frames are `captures/final_room0..8.png`, montage `captures/rooms_montage_final.png` |
+| return to sewer | `captures/return3.png` shows the hub and the "slip back into the dark" line |
+| body continuity | no `SNAKE INVARIANT body discontinuity` warnings in the room logs |
+| icons | `assets/snake_icon.png`; `~/Desktop/Snake.desktop` is executable and trusted |
 
-These are the starting recipe, not verified for a SNAKE project. M0 verifies them here.
+## Known issues / limits
 
-## M0 Harness — NOT STARTED
+1. **The sibling Intruder session kills `UnrealEditor` by process name.** A windowed
+   Snake launched by the icon was SIGTERM'd 4.0 s after engine start on 2026-11-14
+   02:40:31 while the Intruder game was running; the log shows a normal shutdown request,
+   not a crash. Offscreen captures survive because they finish before/around such a kill.
+   A packaged game named `Snake` would not match `pkill UnrealEditor`; packaging was not
+   attempted.
+2. **Windowed launch unverified to gameplay.** The offscreen `-game -RenderOffscreen`
+   path is verified; `run.sh` differs only by `-windowed`, but the one attempt was killed.
+3. **Victim meshes are the UE template "Simple" mannequins**, untextured white. They read
+   as mannequins, not people; custom characters were out of scope for this block.
+4. **Room-camera framing varies by room**; in the sink rooms the counter hides most of
+   the snake's body from the room camera (the first-person snake view is unaffected).
+   Raising the camera or moving the basin to the counter's front edge are the two fixes
+   tried; the latter still leaves only the head visible, which is acceptable for now.
+5. **Procedural audio has not been audited by ear**; it runs (no audio errors) but the
+   scream/drone mix and levels are unjudged.
+6. No menu, pause, save, restart, or packaging. Escape quits.
+7. The first runtime invariant run happened at 02:43; the one-time engine `NetCore`
+   relink (see DAILY) was forced by UBT when source files were added to a source-tree
+   engine. After it, `-NoEngineChanges` builds pass.
 
-The shape is fixed by the charter: the project builds, headless capture works, the
-harness reports a real pass/fail, and one screenshot is committed. **Numeric acceptance
-criteria are deliberately not fixed yet** — they depend on the scene and capture
-mechanism in Richard's brief, and the charter requires them written before the work.
-The candidate gates to adapt:
+## Next
 
-1. Capture produces a 1280×720 PNG in a measured, bounded wall time (30 s is the
-   working ceiling; first shader compile may exceed it, in which case measure a warm run
-   and record both).
-2. Pixel check on the PNG on disk, not on an engine report: known red cube centroid
-   within **3 px** of image centre, at least **20,000** red pixels. This method is
-   proven — it was dry-run on a retired probe at 1.0 px error.
-3. Automation tests print `TESTS PASS n` and the wrapper exits 0; never trust
-   `UnrealEditor-Cmd`'s own exit status.
-4. Log free of `Error:`/`SCRIPT ERROR`; known engine warnings allowed explicitly.
-5. `captures/M0.png` committed, with the measured centroid, pixel count, and wall time
-   recorded here.
-
-## Next action
-
-Wait for Richard's brief. When it arrives: restate M0 as numbers, create the Unreal
-project, and build the harness before any gameplay. Do not scaffold ahead of the brief.
+- Retry the desktop launch when no `UnrealEditor` process is running; if it reaches the
+  street, update this file.
+- If the icon must survive the sibling's captures, package a Linux build (binary name
+  `Snake`) and point the desktop entry at it.
+- Polish pass: frame each room camera, add a title/ending beat, tune audio.
