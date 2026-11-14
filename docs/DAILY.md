@@ -68,3 +68,8 @@ One short entry per work block. Newest last.
 - 22:04: with the sibling editor exited, `./run.sh` reached `Starting Game` and brought
   `/Engine/Maps/Entry` up for play in a window; it ran until the 50 s test timeout, with
   no errors. The desktop path is now verified end to end.
+
+- Tried launching through a local symlink named `Snake` so the process name would not
+  match the sibling's `pkill UnrealEditor`. It worked as a name change but the engine
+  spent >30 s before shader initialisation (vs ~14 s directly); reverted. The launcher is
+  the direct editor binary again.

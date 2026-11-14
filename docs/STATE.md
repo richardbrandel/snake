@@ -81,9 +81,10 @@ whole capture takes ~20–30 s. This timing is machine-specific.
 1. **The sibling Intruder session kills `UnrealEditor` by process name.** A windowed
    Snake launched by the icon was SIGTERM'd 4.0 s after engine start on 2026-11-14
    02:40:31 while the Intruder game was running; the log shows a normal shutdown request,
-   not a crash. Offscreen captures survive because they finish before/around such a kill.
-   A packaged game named `Snake` would not match `pkill UnrealEditor`; packaging was not
-   attempted.
+   not a crash. **A symlink named `Snake` was tested as a workaround and reverted:** it
+   did make the process name `Snake`, but the engine took >30 s to reach shader
+   initialisation through the symlink versus ~14 s directly, so the startup cost was not
+   worth it. A packaged game named `Snake` is the clean fix; packaging was not attempted.
 2. **Windowed launch verified 2026-11-14 22:04**, but the sibling capture can still kill
    it by name. Retest was clean once the Intruder editor had exited.
 3. **Victim meshes are the UE template "Simple" mannequins**, untextured white. They read
