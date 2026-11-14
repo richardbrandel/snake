@@ -16,3 +16,16 @@ One short entry per work block. Newest last.
 - Learned: the DSH shell has no `DISPLAY` at all, so every capture must go through
   `xvfb-run`; lavapipe supplies working Vulkan, which keeps Forward+ lighting available
   for screenshots without touching the NVIDIA device.
+
+## 2026-11-13 — second block: target switched to Unreal
+
+- Richard changed the target from Godot to Unreal. D005 (engine) and D006 (C++ sim
+  module) record it; D003/D004 are marked superseded. No SNAKE code existed in Godot, so
+  nothing was ported or lost.
+- Inventoried the engine: UE 5.8.3, built, at `/data/UnrealEngine`; `UnrealEditor-Cmd`
+  and the sibling project's headless automation runner are present.
+  `/home/richard/UnrealEngine` is stale (holds only `UnrealTrace`) — do not use it.
+- Found the Home Invasion session actively using the engine and GPU (two `UnrealEditor`
+  processes, load 9.1 on 4 cores). SNAKE captures must not kill `UnrealEditor` by name,
+  and must check before taking the GPU.
+- Still no build: waiting for the brief, as instructed.

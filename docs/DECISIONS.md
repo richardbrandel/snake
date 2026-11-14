@@ -31,6 +31,9 @@ may not):
 
 ## D003 — 2026-11-13 — simulation is pure GDScript, the renderer is an adapter
 
+**Superseded 2026-11-13 by D005 (engine) and D006 (language). The reasoning about the
+split survives; GDScript does not.**
+
 Chose `RefCounted` simulation classes (metres, seconds, plain data) over logic living in
 `Node` scripts, because the body model has to be testable without a window or a frame.
 "Testable with no engine running" is read as: runs under `godot --headless --script`,
@@ -39,7 +42,28 @@ under a second. The GDScript VM is the interpreter, not the game.
 
 ## D004 — 2026-11-13 — Godot 4.7.2, local-only repository
 
+**Superseded 2026-11-13 by D005 — the engine is Unreal. "Local-only, no remote" survives.**
+
 Chose Godot 4.7.2 (already installed) over Unreal or a custom renderer because it
 starts a headless simulation in about a second, captures at 720p in about three, and
 keeps the grey-box milestones cheap. Blender 5.0.1 is reserved for asset generation.
 The repository is local-only: no remote is configured and nothing is pushed.
+
+## D005 — 2026-11-13 — the engine is Unreal 5.8.3, not Godot
+
+Chose Unreal Engine 5.8.3 (built, at `/data/UnrealEngine`) over Godot 4.7.2 because
+Richard named Unreal as the target on 2026-11-13 and this box already has a working,
+built Unreal chain from the sibling Home Invasion project. Godot is dropped; **no SNAKE
+code was ever written in it.** Use `/data/UnrealEngine` and never
+`/home/richard/UnrealEngine`: that path now holds only `UnrealTrace`, so the old
+bind-mount alias recorded in Home Invasion's AGENTS.md is stale.
+
+## D006 — 2026-11-13 — simulation in a C++ module, tests through automation
+
+Chose a C++ gameplay/simulation module with no actor, mesh, or world dependencies over
+Blueprint or a script-only approach, because the charter's split requires the body model
+to run with no rendering. Verification is Unreal's automation harness under
+`UnrealEditor-Cmd -NullRHI`, whose verdict is read from the log:
+`-TestExit="Automation Test Queue Empty"` **always calls `RequestExit(1)`**, so the
+process exit status says nothing about pass/fail. The prior project's
+`~/tools/ue-run-tests.sh` already wraps that correctly and is the starting point.
