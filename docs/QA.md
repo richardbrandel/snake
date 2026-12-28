@@ -20,6 +20,10 @@ model with different blind spots, can read images).
 open. A reviewer's list is evidence, not a verdict. Record findings verbatim and the
 triage in `docs/QA-LOG.md`. Fix confirmed defects, re-capture, and run the packet again.
 
+**Provider limit (measured 2026-12-28):** `qwen3-vl-plus` returned HTTP 400
+`INVALID_REQUEST` when a subagent tried a 4th image in one request. Packets for one
+reviewer must hold **at most 3 frames**; split the rest into another packet.
+
 ## Checklist per object (these are questions, not pass/fail boxes)
 
 ### Snake body

@@ -15,6 +15,9 @@ Not to be re-litigated.
 
 ## D002 — 2026-11-13 — scale: the fixture is the lie
 
+**Superseded 2026-12-28 by D012: the brief's 1 m × 3 in animal replaced the 8–9 m
+sketch; the chosen lie is now "bigger pipes / openings", not a fixture lie.**
+
 Chose "the fixture is a lie the story tells" over "a smaller snake" and over "the pipe is
 secretly bigger with no story", because it keeps one body and one consistent world.
 Numbers, fixed now for the M3 fixture gate (body tuning at M1 may move these, the gate
