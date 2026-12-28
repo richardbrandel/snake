@@ -35,6 +35,7 @@ protected:
 	virtual void BeginPlay() override;
 
 	void BuildFallback(const FLinearColor& Shirt);
+	void AddClothes();
 	void Retarget();
 	void PlayAnim(UAnimSequence* Anim, bool bLoop);
 
@@ -55,6 +56,18 @@ protected:
 
 	UPROPERTY()
 	UStaticMeshComponent* RightArm;
+
+	UPROPERTY()
+	UStaticMeshComponent* Shirt;
+
+	UPROPERTY()
+	UStaticMeshComponent* Pants;
+
+	UPROPERTY()
+	UStaticMeshComponent* Hair;
+
+	UPROPERTY()
+	TArray<UStaticMeshComponent*> FaceParts;
 
 	UPROPERTY()
 	UAnimSequence* IdleAnim;

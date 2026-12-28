@@ -436,7 +436,7 @@ void ASnakeWorld::BuildStreet()
 	{
 		const float X = 260.f + (i < 2 ? -110.f : 110.f);
 		const float Y = 420.f + (i % 2 == 0 ? -75.f : 75.f);
-		MakePart(Cylinder, FVector(X, Y, 28.f), FRotator(90.f, 0.f, 0.f), FVector(0.32f, 0.32f, 0.16f),
+		MakePart(Cylinder, FVector(X, Y, 28.f), FRotator(0.f, 0.f, 90.f), FVector(0.32f, 0.32f, 0.16f),
 			FLinearColor(0.01f, 0.01f, 0.01f));
 	}
 
@@ -525,9 +525,9 @@ void ASnakeWorld::BuildSewer()
 	// Long pipes along both walls.
 	for (int32 Side = -1; Side <= 1; Side += 2)
 	{
-		MakePart(Cylinder, Hub + FVector(0.f, Side * 440.f, 300.f), FRotator(0.f, 90.f, 0.f),
+		MakePart(Cylinder, Hub + FVector(0.f, Side * 440.f, 300.f), FRotator(90.f, 0.f, 0.f),
 			FVector(0.28f, 0.28f, 33.f), Pipe, false);
-		MakePart(Cylinder, Hub + FVector(0.f, Side * 440.f, 210.f), FRotator(0.f, 90.f, 0.f),
+		MakePart(Cylinder, Hub + FVector(0.f, Side * 440.f, 210.f), FRotator(90.f, 0.f, 0.f),
 			FVector(0.16f, 0.16f, 33.f), Pipe, false);
 	}
 
@@ -684,11 +684,11 @@ void ASnakeWorld::BuildRoom(int32 Index, int32 Type, const FString& Key, const F
 
 	// Light.
 	APointLight* L = GetWorld()->SpawnActor<APointLight>(APointLight::StaticClass(),
-		C + FVector(0.f, -40.f, 285.f), FRotator::ZeroRotator);
+		C + FVector(0.f, -40.f, 250.f), FRotator::ZeroRotator);
 	if (L)
 	{
 		L->SetMobility(EComponentMobility::Movable);
-		L->GetLightComponent()->SetIntensity(9000.f);
+		L->GetLightComponent()->SetIntensity(8000.f);
 		L->GetLightComponent()->SetLightColor(AccentColor * 0.8f + FLinearColor(0.25f, 0.25f, 0.25f));
 		if (UPointLightComponent* PLC = Cast<UPointLightComponent>(L->GetLightComponent()))
 		{
@@ -701,7 +701,7 @@ void ASnakeWorld::BuildRoom(int32 Index, int32 Type, const FString& Key, const F
 	if (Fill)
 	{
 		Fill->SetMobility(EComponentMobility::Movable);
-		Fill->GetLightComponent()->SetIntensity(3500.f);
+		Fill->GetLightComponent()->SetIntensity(3000.f);
 		Fill->GetLightComponent()->SetLightColor(FLinearColor(0.65f, 0.70f, 0.80f));
 		if (UPointLightComponent* FLC = Cast<UPointLightComponent>(Fill->GetLightComponent()))
 		{
@@ -786,7 +786,7 @@ void ASnakeWorld::BuildFixture(int32 Type, const FVector& C, const FLinearColor&
 		MakePart(Cube, C + FVector(0.f, -355.f, 45.f), FRotator::ZeroRotator, FVector(3.4f, 0.60f, 0.90f), Wood);
 		MakePart(Cube, C + FVector(0.f, -340.f, 92.f), FRotator::ZeroRotator, FVector(1.15f, 0.42f, 0.10f), Dark);
 		MakePart(Cylinder, C + FVector(0.f, -385.f, 120.f), FRotator::ZeroRotator, FVector(0.035f, 0.035f, 0.35f), Steel);
-		MakePart(Cylinder, C + FVector(0.f, -355.f, 145.f), FRotator(90.f, 0.f, 0.f), FVector(0.030f, 0.030f, 0.16f), Steel);
+		MakePart(Cylinder, C + FVector(0.f, -355.f, 145.f), FRotator(0.f, 0.f, 90.f), FVector(0.030f, 0.030f, 0.16f), Steel);
 		MakePart(Cube, C + FVector(0.f, -395.f, 220.f), FRotator::ZeroRotator, FVector(3.0f, 0.28f, 1.0f), Wood);
 		MakePart(Cube, C + FVector(0.f, -390.f, 275.f), FRotator::ZeroRotator, FVector(3.0f, 0.22f, 0.5f), Wood);
 		Rooms[Index].Opening = C + FVector(0.f, -340.f, 98.f);
@@ -797,7 +797,7 @@ void ASnakeWorld::BuildFixture(int32 Type, const FVector& C, const FLinearColor&
 		MakePart(Cube, C + FVector(300.f, -220.f, 120.f), FRotator::ZeroRotator, FVector(0.08f, 2.4f, 2.4f), FLinearColor(0.22f, 0.40f, 0.48f));
 		MakePart(Cube, C + FVector(180.f, -340.f, 120.f), FRotator::ZeroRotator, FVector(2.4f, 0.08f, 2.4f), FLinearColor(0.22f, 0.40f, 0.48f));
 		MakePart(Cylinder, C + FVector(180.f, -330.f, 235.f), FRotator(0.f, 0.f, 0.f), FVector(0.04f, 0.04f, 0.16f), Steel);
-		MakePart(Cylinder, C + FVector(180.f, -300.f, 245.f), FRotator(90.f, 0.f, 0.f), FVector(0.10f, 0.10f, 0.08f), Steel);
+		MakePart(Cylinder, C + FVector(180.f, -300.f, 245.f), FRotator(0.f, 0.f, 90.f), FVector(0.10f, 0.10f, 0.08f), Steel);
 		MakePart(Sphere, C + FVector(100.f, -220.f, 8.f), FRotator::ZeroRotator, FVector(0.13f, 0.13f, 0.02f), Dark);
 		Rooms[Index].Opening = C + FVector(100.f, -220.f, 10.f);
 		break;
@@ -913,10 +913,21 @@ void ASnakeWorld::DressRoom(int32 Type, const FVector& C, const FLinearColor& Ac
 			FVector(7.9f, 0.02f, 0.035f), Wall * 1.25f, false);
 	}
 	MakePart(Cube, C + FVector(0.f, 0.f, 306.f), FRotator::ZeroRotator, FVector(1.6f, 0.5f, 0.04f),
-		FLinearColor(0.95f, 0.95f, 0.85f), false);
+		FLinearColor(0.22f, 0.22f, 0.20f), false);
 
 	// A wet patch near the fixture.
 	MakePart(Sphere, C + FVector(60.f, -240.f, 2.f), FRotator::ZeroRotator, FVector(0.55f, 0.38f, 0.012f), Wet, false);
+
+	// Floor grout lines and grime, so the surface does not read as a flat plane.
+	const FLinearColor Grout(0.060f, 0.060f, 0.050f);
+	for (int32 i = -2; i <= 2; ++i)
+	{
+		MakePart(Cube, C + FVector(i * 160.f, 0.f, 0.8f), FRotator::ZeroRotator, FVector(0.008f, 7.9f, 0.01f), Grout, false);
+		MakePart(Cube, C + FVector(0.f, i * 160.f, 0.8f), FRotator::ZeroRotator, FVector(7.9f, 0.008f, 0.01f), Grout, false);
+	}
+	MakePart(Sphere, C + FVector(-310.f, -403.f, 48.f), FRotator::ZeroRotator, FVector(0.75f, 0.03f, 0.35f), FLinearColor(0.018f, 0.016f, 0.013f), false);
+	MakePart(Sphere, C + FVector(300.f, -403.f, 30.f), FRotator::ZeroRotator, FVector(0.55f, 0.03f, 0.28f), FLinearColor(0.02f, 0.018f, 0.015f), false);
+	MakePart(Sphere, C + FVector(-250.f, 220.f, 1.8f), FRotator::ZeroRotator, FVector(0.85f, 0.45f, 0.012f), FLinearColor(0.018f, 0.018f, 0.016f), false);
 
 	// A bin, in most rooms.
 	if (Type != 2)
@@ -929,7 +940,7 @@ void ASnakeWorld::DressRoom(int32 Type, const FVector& C, const FLinearColor& Ac
 	case 0: // toilet: mirror, towel, paper, shelf
 		MakePart(Cube, C + FVector(0.f, -402.f, 165.f), FRotator::ZeroRotator, FVector(1.2f, 0.04f, 1.0f), Dark, false);
 		MakePart(Cube, C + FVector(0.f, -399.f, 165.f), FRotator::ZeroRotator, FVector(1.05f, 0.02f, 0.86f), Glass, false);
-		MakePart(Cylinder, C + FVector(-160.f, -392.f, 170.f), FRotator(0.f, 0.f, 90.f), FVector(0.035f, 0.035f, 0.75f), Steel);
+		MakePart(Cylinder, C + FVector(-160.f, -392.f, 170.f), FRotator(90.f, 0.f, 0.f), FVector(0.035f, 0.035f, 0.75f), Steel);
 		MakePart(Cube, C + FVector(-160.f, -390.f, 125.f), FRotator::ZeroRotator, FVector(0.75f, 0.10f, 0.75f), White, false);
 		MakePart(Cylinder, C + FVector(70.f, -325.f, 82.f), FRotator(90.f, 0.f, 0.f), FVector(0.09f, 0.09f, 0.12f), White);
 		MakePart(Cube, C + FVector(0.f, -180.f, 3.f), FRotator::ZeroRotator, FVector(1.7f, 1.0f, 0.02f), FLinearColor(0.18f, 0.12f, 0.10f), false);
@@ -996,7 +1007,9 @@ void ASnakeWorld::DressRoom(int32 Type, const FVector& C, const FLinearColor& Ac
 		MakePart(Cube, C + FVector(-260.f, -355.f, 45.f), FRotator::ZeroRotator, FVector(1.4f, 0.55f, 0.90f), White);
 		MakePart(Cube, C + FVector(-260.f, -399.f, 170.f), FRotator::ZeroRotator, FVector(1.1f, 0.04f, 0.9f), Dark, false);
 		MakePart(Cube, C + FVector(-260.f, -396.f, 170.f), FRotator::ZeroRotator, FVector(0.95f, 0.02f, 0.8f), Glass, false);
-		MakePart(Cylinder, C + FVector(60.f, -395.f, 185.f), FRotator(0.f, 0.f, 90.f), FVector(0.035f, 0.035f, 0.8f), FLinearColor(0.65f, 0.55f, 0.25f));
+		MakePart(Cylinder, C + FVector(60.f, -395.f, 185.f), FRotator(90.f, 0.f, 0.f), FVector(0.035f, 0.035f, 0.8f), FLinearColor(0.75f, 0.65f, 0.35f));
+		MakePart(Cube, C + FVector(20.f, -399.f, 185.f), FRotator::ZeroRotator, FVector(0.05f, 0.12f, 0.05f), Steel);
+		MakePart(Cube, C + FVector(100.f, -399.f, 185.f), FRotator::ZeroRotator, FVector(0.05f, 0.12f, 0.05f), Steel);
 		for (int32 i = 0; i < 3; ++i)
 		{
 			MakePart(Cylinder, C + FVector(200.f + i * 30.f, -380.f, 70.f), FRotator::ZeroRotator,
@@ -1009,7 +1022,7 @@ void ASnakeWorld::DressRoom(int32 Type, const FVector& C, const FLinearColor& Ac
 
 	case 6: // hospital: cabinet, grab bar, dispenser, sign
 		MakePart(Cube, C + FVector(180.f, -401.f, 190.f), FRotator::ZeroRotator, FVector(0.8f, 0.05f, 0.80f), White, false);
-		MakePart(Cylinder, C + FVector(-60.f, -395.f, 170.f), FRotator(0.f, 0.f, 90.f), FVector(0.03f, 0.03f, 0.9f), Steel);
+		MakePart(Cylinder, C + FVector(-60.f, -395.f, 170.f), FRotator(90.f, 0.f, 0.f), FVector(0.03f, 0.03f, 0.9f), Steel);
 		MakePart(Cube, C + FVector(300.f, -398.f, 150.f), FRotator::ZeroRotator, FVector(0.4f, 0.06f, 0.5f), White, false);
 		MakeSign(TEXT("WASH HANDS"), C + FVector(-250.f, -398.f, 230.f), FRotator(0.f, 180.f, 0.f), 18.f, FColor(120, 220, 250));
 		MakePart(Cylinder, C + FVector(260.f, 260.f, 40.f), FRotator::ZeroRotator, FVector(0.30f, 0.30f, 0.36f), White);

@@ -150,9 +150,30 @@ void ASnakePawn::BuildBody()
 	}
 
 	LeftEye = MakePart(Sphere, FVector(9.5f, -5.8f, 8.0f), FRotator::ZeroRotator,
-		FVector(0.036f, 0.036f, 0.036f), EyeBlack);
+		FVector(0.050f, 0.050f, 0.050f), FLinearColor(0.72f, 0.55f, 0.08f));
 	RightEye = MakePart(Sphere, FVector(9.5f, 5.8f, 8.0f), FRotator::ZeroRotator,
-		FVector(0.036f, 0.036f, 0.036f), EyeBlack);
+		FVector(0.050f, 0.050f, 0.050f), FLinearColor(0.72f, 0.55f, 0.08f));
+	MakePart(Sphere, FVector(10.3f, -5.8f, 8.0f), FRotator::ZeroRotator,
+		FVector(0.026f, 0.026f, 0.026f), EyeBlack);
+	MakePart(Sphere, FVector(10.3f, 5.8f, 8.0f), FRotator::ZeroRotator,
+		FVector(0.026f, 0.026f, 0.026f), EyeBlack);
+
+	// Nostrils, a forked tongue and a few dark dorsal marks: reptile detail on a
+	// deliberately cartoonish head.
+	MakePart(Sphere, FVector(12.4f, -2.1f, 5.4f), FRotator::ZeroRotator,
+		FVector(0.012f, 0.012f, 0.010f), DarkSkin);
+	MakePart(Sphere, FVector(12.4f, 2.1f, 5.4f), FRotator::ZeroRotator,
+		FVector(0.012f, 0.012f, 0.010f), DarkSkin);
+	const FLinearColor TongueRed(0.35f, 0.02f, 0.03f);
+	MakePart(Cube, FVector(18.2f, -1.2f, -3.6f), FRotator(0.f, 12.f, 0.f),
+		FVector(0.06f, 0.006f, 0.006f), TongueRed);
+	MakePart(Cube, FVector(18.2f, 1.2f, -3.6f), FRotator(0.f, -12.f, 0.f),
+		FVector(0.06f, 0.006f, 0.006f), TongueRed);
+	for (int32 i = 0; i < 6; ++i)
+	{
+		MakePart(Sphere, FVector(-2.f + i * 2.4f, (i % 2 == 0) ? -3.0f : 3.0f, 7.0f),
+			FRotator::ZeroRotator, FVector(0.022f, 0.022f, 0.010f), DarkSkin);
+	}
 
 	// Crooked eyebrows: the mischief.
 	MakePart(Cube, FVector(9.8f, -5.8f, 11.2f), FRotator(0.f, 0.f, 22.f),
@@ -160,11 +181,12 @@ void ASnakePawn::BuildBody()
 	MakePart(Cube, FVector(9.8f, 5.8f, 11.2f), FRotator(0.f, 0.f, -22.f),
 		FVector(0.012f, 0.055f, 0.009f), DarkSkin);
 
-	// Body: overlap the spheres so it reads as one animal, not beads.
+	// Body: 20 overlapping spheres at 4 cm, a denser chain so the animal reads as
+	// continuous. Alternating bands give the back a pattern.
 	for (int32 i = 0; i < BodySegmentCount; ++i)
 	{
-		const float Shade = 0.7f + 0.3f * FMath::Fmod(i * 0.37f, 1.f);
-		UStaticMeshComponent* Seg = MakePart(Sphere, FVector(-12.f - i * 7.f, 0.f, 0.f),
+		const float Shade = (i % 4 < 2) ? 0.60f : 1.0f;
+		UStaticMeshComponent* Seg = MakePart(Sphere, FVector(-12.f - i * BodySpacing, 0.f, 0.f),
 			FRotator::ZeroRotator, FVector(0.076f, 0.076f, 0.074f), Skin * Shade);
 		if (Seg) { BodySegments.Add(Seg); }
 	}
@@ -304,9 +326,17 @@ void ASnakePawn::UpdateBody(float DeltaSeconds)
 
 		const FVector Target = Prev + Away * BodySpacing;
 		const FVector NewPos = FMath::VInterpTo(Pos, Target, DeltaSeconds, 26.f);
-		Seg->SetWorldLocation(NewPos);
+		FVector RestPos = NewPos;
+		if (!bEmerging)
+		{
+			// The body is thinner than the head: lower it so the body rests on the
+			// same surface instead of hanging 4.2 cm above the floor.
+			const float RestZ = GetActorLocation().Z - 4.2f;
+			RestPos.Z = FMath::FInterpTo(Pos.Z, RestZ, DeltaSeconds, 12.f);
+		}
+		Seg->SetWorldLocation(RestPos);
 
-		const float ParentDist = FVector::Dist(NewPos, Prev);
+		const float ParentDist = FVector::Dist(RestPos, Prev);
 		if (ParentDist > BodySpacing * 1.75f && GetWorld()->GetTimeSeconds() > NextBodyWarn)
 		{
 			NextBodyWarn = GetWorld()->GetTimeSeconds() + 5.f;
@@ -314,7 +344,7 @@ void ASnakePawn::UpdateBody(float DeltaSeconds)
 				BodySpacing * 1.75f, ParentDist);
 		}
 
-		Prev = NewPos;
+		Prev = RestPos;
 	}
 }
 

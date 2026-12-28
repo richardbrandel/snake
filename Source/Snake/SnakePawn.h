@@ -113,6 +113,6 @@ protected:
 	float DebugLogTimer = 0.f;
 	float NextBodyWarn = 0.f;
 
-	static constexpr int32 BodySegmentCount = 11;
-	static constexpr float BodySpacing = 7.2f;
+	static constexpr int32 BodySegmentCount = 20;
+	static constexpr float BodySpacing = 4.0f;
 };

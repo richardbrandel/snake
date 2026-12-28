@@ -102,16 +102,22 @@ void AVictim::BeginPlay()
 		DeathAnim = LoadObject<UAnimSequence>(nullptr,
 			TEXT("/Game/Characters/Mannequins/Anims/Death/MM_Death_Front_01.MM_Death_Front_01"));
 
-		UMaterialInterface* Mat = LoadObject<UMaterialInterface>(nullptr, bFemale
-			? TEXT("/Game/Characters/Mannequins/Materials/Quinn/MI_Quinn_01.MI_Quinn_01")
-			: TEXT("/Game/Characters/Mannequins/Materials/Manny/MI_Manny_01_New.MI_Manny_01_New"));
-		if (Mat)
+		if (UMaterialInterface* BaseMat = LoadObject<UMaterialInterface>(nullptr,
+			TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial")))
 		{
+			const FLinearColor SkinTone = bFemale
+				? FLinearColor(0.68f, 0.50f, 0.38f) : FLinearColor(0.62f, 0.46f, 0.35f);
 			for (int32 i = 0; i < Skeleton->GetNumMaterials(); ++i)
 			{
-				Skeleton->SetMaterial(i, Mat);
+				UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(BaseMat, this);
+				if (MID)
+				{
+					MID->SetVectorParameterValue(TEXT("Color"), SkinTone);
+					Skeleton->SetMaterial(i, MID);
+				}
 			}
 		}
+		AddClothes();
 
 		PlayAnim(IdleAnim, true);
 	}
@@ -135,6 +141,88 @@ void AVictim::BeginPlay()
 	RetargetTimer = FMath::FRandRange(0.5f, 1.5f);
 }
 
+void AVictim::AddClothes()
+{
+	UStaticMesh* Cylinder = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+	UStaticMesh* Sphere = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+	UMaterialInterface* BaseMat = LoadObject<UMaterialInterface>(nullptr,
+		TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+	if (!Cylinder || !Sphere || !BaseMat || !Cube)
+	{
+		return;
+	}
+
+	auto AddPiece = [&](const TCHAR* BoneName, UStaticMesh* Mesh, const FVector& FallbackOffset,
+		const FVector& Scale, const FLinearColor& Color) -> UStaticMeshComponent*
+	{
+		UStaticMeshComponent* Piece = NewObject<UStaticMeshComponent>(this);
+		Piece->RegisterComponent();
+		Piece->SetStaticMesh(Mesh);
+		Piece->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Piece->SetCastShadow(true);
+		if (UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(BaseMat, this))
+		{
+			MID->SetVectorParameterValue(TEXT("Color"), Color);
+			Piece->SetMaterial(0, MID);
+		}
+
+		FVector Loc = Skeleton->GetBoneLocation(FName(BoneName));
+		if (Loc.IsNearlyZero())
+		{
+			Loc = GetActorLocation() + FallbackOffset;
+		}
+		Piece->SetWorldLocation(Loc);
+		Piece->SetWorldRotation(GetActorRotation());
+		Piece->SetWorldScale3D(Scale);
+		Piece->AttachToComponent(Skeleton, FAttachmentTransformRules::KeepWorldTransform, FName(BoneName));
+		return Piece;
+	};
+
+	Shirt = AddPiece(TEXT("spine_03"), Cylinder, FVector(0.f, 0.f, 15.f),
+		FVector(0.40f, 0.27f, 0.50f), ShirtColor * 1.35f);
+	Pants = AddPiece(TEXT("pelvis"), Cylinder, FVector(0.f, 0.f, -25.f),
+		FVector(0.34f, 0.24f, 0.30f), FLinearColor(0.12f, 0.13f, 0.17f));
+	Hair = AddPiece(TEXT("head"), Sphere, FVector(0.f, 0.f, 65.f),
+		FVector(0.22f, 0.22f, 0.10f), FLinearColor(0.05f, 0.035f, 0.02f));
+	FVector H = Skeleton->GetBoneLocation(FName("head"));
+	if (H.IsNearlyZero())
+	{
+		H = GetActorLocation() + FVector(0.f, 0.f, 65.f);
+	}
+	if (Hair)
+	{
+		Hair->SetWorldLocation(H + FVector(0.f, 0.f, 12.f));
+	}
+
+	// A minimal face: eyes and a mouth on the head bone, so the mannequin reads
+	// as a person rather than a featureless block.
+	const FVector Fwd = GetActorForwardVector();
+	const FVector Right = GetActorRightVector();
+	const FVector Up = GetActorUpVector();
+	for (int32 s = -1; s <= 1; s += 2)
+	{
+		if (UStaticMeshComponent* Eye = AddPiece(TEXT("head"), Sphere, FVector(0.f, 0.f, 0.f),
+			FVector(0.036f, 0.036f, 0.036f), FLinearColor(0.86f, 0.84f, 0.78f)))
+		{
+			Eye->SetWorldLocation(H + Fwd * 8.0f + Right * (s * 3.5f) + Up * 3.0f);
+			FaceParts.Add(Eye);
+		}
+		if (UStaticMeshComponent* Pupil = AddPiece(TEXT("head"), Sphere, FVector(0.f, 0.f, 0.f),
+			FVector(0.018f, 0.018f, 0.018f), FLinearColor(0.02f, 0.015f, 0.01f)))
+		{
+			Pupil->SetWorldLocation(H + Fwd * 9.0f + Right * (s * 3.5f) + Up * 3.0f);
+			FaceParts.Add(Pupil);
+		}
+	}
+	if (UStaticMeshComponent* Mouth = AddPiece(TEXT("head"), Cube, FVector(0.f, 0.f, 0.f),
+		FVector(0.012f, 0.050f, 0.008f), FLinearColor(0.30f, 0.06f, 0.06f)))
+	{
+		Mouth->SetWorldLocation(H + Fwd * 9.5f - Up * 4.0f);
+		FaceParts.Add(Mouth);
+	}
+}
+
 void AVictim::PlayAnim(UAnimSequence* Anim, bool bLoop)
 {
 	if (Anim && Skeleton)
@@ -143,7 +231,7 @@ void AVictim::PlayAnim(UAnimSequence* Anim, bool bLoop)
 	}
 }
 
-void AVictim::BuildFallback(const FLinearColor& Shirt)
+void AVictim::BuildFallback(const FLinearColor& ShirtTint)
 {
 	UStaticMesh* Sphere = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere"));
 	UStaticMesh* Cylinder = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
@@ -177,16 +265,16 @@ void AVictim::BuildFallback(const FLinearColor& Shirt)
 
 	const FLinearColor Skin(0.62f, 0.47f, 0.36f);
 	const FLinearColor Trousers(0.10f, 0.11f, 0.16f);
-	const FLinearColor Hair(0.035f, 0.025f, 0.02f);
+	const FLinearColor HairColor(0.035f, 0.025f, 0.02f);
 
 	Part(Cylinder, FVector(0.f, 0.f, -30.f), FRotator::ZeroRotator, FVector(0.28f, 0.20f, 0.30f), Trousers);
-	Part(Cylinder, FVector(0.f, 0.f, 5.f), FRotator::ZeroRotator, FVector(0.30f, 0.22f, 0.62f), Shirt);
+	Part(Cylinder, FVector(0.f, 0.f, 5.f), FRotator::ZeroRotator, FVector(0.30f, 0.22f, 0.62f), ShirtTint);
 	Part(Sphere, FVector(0.f, 0.f, 62.f), FRotator::ZeroRotator, FVector(0.15f, 0.14f, 0.17f), Skin);
-	Part(Sphere, FVector(-2.f, 0.f, 70.f), FRotator::ZeroRotator, FVector(0.148f, 0.13f, 0.10f), Hair);
+	Part(Sphere, FVector(-2.f, 0.f, 70.f), FRotator::ZeroRotator, FVector(0.148f, 0.13f, 0.10f), HairColor);
 	Part(Cylinder, FVector(-14.f, 0.f, -60.f), FRotator::ZeroRotator, FVector(0.10f, 0.10f, 0.42f), Trousers);
 	Part(Cylinder, FVector(14.f, 0.f, -60.f), FRotator::ZeroRotator, FVector(0.10f, 0.10f, 0.42f), Trousers);
-	LeftArm = Part(Cylinder, FVector(-33.f, 0.f, 2.f), FRotator::ZeroRotator, FVector(0.075f, 0.075f, 0.42f), Shirt);
-	RightArm = Part(Cylinder, FVector(33.f, 0.f, 2.f), FRotator::ZeroRotator, FVector(0.075f, 0.075f, 0.42f), Shirt);
+	LeftArm = Part(Cylinder, FVector(-33.f, 0.f, 2.f), FRotator::ZeroRotator, FVector(0.075f, 0.075f, 0.42f), ShirtTint);
+	RightArm = Part(Cylinder, FVector(33.f, 0.f, 2.f), FRotator::ZeroRotator, FVector(0.075f, 0.075f, 0.42f), ShirtTint);
 	Part(Sphere, FVector(-33.f, 0.f, -20.f), FRotator::ZeroRotator, FVector(0.045f, 0.045f, 0.055f), Skin);
 	Part(Sphere, FVector(33.f, 0.f, -20.f), FRotator::ZeroRotator, FVector(0.045f, 0.045f, 0.055f), Skin);
 }

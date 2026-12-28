@@ -1,7 +1,8 @@
 # State
 
-**Updated: 2026-11-14 03:05 UTC / 22:05 America/New_York — playable prototype, verified
-offscreen and through the windowed desktop launcher.**
+**Updated: 2026-12-28 — playable prototype, verified offscreen and through the windowed
+desktop launcher. QA/realism process added; first blind review packet built and in
+review. Scale decision reconciled with the brief (D012).**
 
 Read this first on every resume. The charter is `docs/CHARTER.md`; decisions are
 `docs/DECISIONS.md`; the build log is `docs/DAILY.md`.
@@ -100,8 +101,31 @@ whole capture takes ~20–30 s. This timing is machine-specific.
    relink (see DAILY) was forced by UBT when source files were added to a source-tree
    engine. After it, `-NoEngineChanges` builds pass.
 
+## QA / realism (2026-12-28)
+
+- Realism is the master principle (D013). Checklist questions live in `docs/QA.md`;
+  findings and triage in `docs/QA-LOG.md`.
+- Independent reviewer: `qwen-us` / `qwen3-vl-plus` subagent, blind packet only
+  (`tools/qa-packet.sh`). Packet `qa/2026-12-28-first/` (street, sewer, locker-room
+  pre-bite, nine post-bite rooms).
+- First review complete (4×3-frame packets; the provider rejects a 4th image with HTTP
+  400). Findings and triage are in `docs/QA-LOG.md`. Confirmed defects and fixes:
+  bee-like body segmentation (20 segments, 4 cm), body floating 4.7 cm above the floor
+  (body rest height), untextured white mannequins (skin material + shirt/pants/hair),
+  blown-out ceiling panels, flat surfaces (grout + grime), and wrong Euler axes on
+  towel bars, sewer pipes, car wheels and spouts (the hotel "floating black arrow" was
+  the towel bar sticking out of the wall).
+- Scale decision reconciled: 1 m × 7.6 cm animal; openings are the lie (D012).
+- Pass 1 fixes are built and captured (`captures/pass3_*.png`); a second blind
+  packet (`qa/2026-12-28-second/p1,p2`) is in review with both questions. The old
+  `captures/final_*.png` remain as the before set.
+- Shader DDC was cold after the 44-day gap; the long compile run warmed it again. UBT
+  again forced a one-time NetCore relink (no UnrealEditor running); no engine source
+  edited. After that, `-NoEngineChanges` builds pass.
+
 ## Next
 
+- Triage the 2026-12-28 reviews, fix confirmed defects, recapture and re-review.
 - If the icon must survive the sibling's captures, package a Linux build (binary name
   `Snake`) and point the desktop entry at it.
-- Polish pass: frame each room camera, add a title/ending beat, tune audio by ear.
+- Polish pass on the actual realism findings: materials, lighting, wear, camera framing.

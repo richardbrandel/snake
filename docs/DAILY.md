@@ -73,3 +73,19 @@ One short entry per work block. Newest last.
   match the sibling's `pkill UnrealEditor`. It worked as a name change but the engine
   spent >30 s before shader initialisation (vs ~14 s directly); reverted. The launcher is
   the direct editor binary again.
+
+## 2026-12-28 — QA process + first blind review (Qwen-VL)
+
+- Added docs/QA.md (realism-first checklist), docs/QA-LOG.md (verbatim findings + triage),
+  tools/qa-packet.sh, and reconciliation of the old 8–9 m scale decision: the brief's
+  1 m × 3 in snake is the animal; the openings are the lie (D012).
+- Reviewer: qwen-us / qwen3-vl-plus, blind packets only. 12-frame packet failed with
+  HTTP 400 at the 4th image for both questions; split into four 3-frame packets and
+  reviewed both questions. All findings recorded verbatim with triage.
+- Confirmed defects fixed: body bead/seam look and body floating 4.7 cm above the floor;
+  white featureless mannequins; blown-out ceiling panels; flat surfaces; towel bars,
+  sewer pipes, car wheels and spouts oriented with the wrong Euler axis (the hotel
+  "floating black arrow" was the towel bar pointing out of the wall). False positives
+  recorded: snake length claims (1.02 m measured; reviewer contradicted itself) and the
+  "countertop" in the hotel bathroom (it is a bathtub).
+- After 44 days the shader DDC was cold again; one long compile run was started to warm it.

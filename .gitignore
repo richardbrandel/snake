@@ -17,3 +17,6 @@ DerivedDataCache/
 *.suo
 *.xcodeproj
 *.xcworkspace
+
+# blind QA packets are generated artifacts (tools/qa-packet.sh)
+qa/

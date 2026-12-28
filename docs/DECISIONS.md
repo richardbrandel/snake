@@ -111,3 +111,36 @@ module outdated and `-NoEngineChanges` refused the build. Chose to allow that on
 process was running. No engine source, config or content was edited; subsequent builds
 with `-NoEngineChanges` pass. The isolation rules in `docs/ISOLATION.md` still stand for
 everything else.
+
+## D012 — 2026-12-28 — final scale: 1 m × 3 in, and the openings are the lie
+
+The headline brief of 2026-11-13 overrides D002's 8–9 m animal: the snake is **1.0 m
+long and 3 inches (7.6 cm) thick**, as built (11 body segments at 7.2 cm + the 23 cm
+head). Chose **"bigger pipes / openings"** over "a smaller snake" or "the fixture is
+the lie", because the brief explicitly permits the tunnels and openings to be made big
+enough for the animal. The fiction is a 1920s hotel converted with overbuilt legacy
+drainage; every tunnel mouth (2.2 m) and every fixture basin/bowl/tub is sized at least
+twice the snake's girth, consistently across all nine rooms. D002's 8–9 m, 45–65 kg,
+90–110 mm numbers are retired; the "90 mm true line" gate no longer applies to this
+1 m snake. The consistency rule that survives: the animal is always 7.6 cm thick, the
+openings are always visibly bigger than that, and no room has a 4 cm hole a 7.6 cm snake
+could not pass.
+
+## D013 — 2026-12-28 — realism is the master principle
+
+Realism (plausible and consistent) ranks above the checklist. When a check and looking
+real disagree, the check is wrong. Checklist items are questions ("does this look like a
+real X"), not pass/fail boxes. Every visual pass runs two blind reviews (a defect hunt
+and "what is the least real thing in this frame?"), triages every finding against the
+frame and the code, and records the result in `docs/QA-LOG.md`. A realism pass (materials,
+lighting, wear, scale, sound) is scheduled at every milestone boundary, not hoped for.
+
+## D014 — 2026-12-28 — independent blind review by a different model
+
+Use a `subagent` with `provider: "qwen-us"`, `model: "qwen3-vl-plus"` as the independent
+reviewer. It receives a packet folder containing only frames and a `MANIFEST.md` (built
+by `tools/qa-packet.sh`), never my reasoning, code or design notes. Defect review returns
+only `FILE | ITEM | WHAT IS WRONG | CONFIDENCE`; the realism review returns one line per
+frame answering "what is the least real thing in this frame?". Findings are pasted
+verbatim into `docs/QA-LOG.md` and triaged confirmed / false positive / open. A
+reviewer's list is evidence, not a verdict.
