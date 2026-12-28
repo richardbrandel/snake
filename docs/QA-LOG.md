@@ -227,3 +227,48 @@ pass3_room8.png | The snake's plastic-like texture and exaggerated features make
 - Two blind rounds and two fix passes complete. Residual open items: character realism,
   snake skin/scales, water/fluid, worn materials, ragdoll/floor contact — the next realism
   pass needs real character/clothing meshes and textured materials, not more primitives.
+
+## 2026-12-28 — third blind packet (after fix pass 2)
+
+Packet `qa/2026-12-28-third/p1`: pass5_room1, pass5_room3, pass5_room5. Same reviewer/model.
+
+### Defect list (verbatim)
+
+```
+1. frames/pass5_room1.png | Snake body | Snake appears segmented rather than one continuous animal; mouth/teeth lack realistic reptile detail | high
+2. frames/pass5_room1.png | People | Human figure has distorted proportions, particularly in limbs and torso; hands/feet not clearly defined | high
+3. frames/pass5_room3.png | Snake body | Snake head has cartoonish features rather than realistic reptile appearance; teeth are oversized and unnatural | medium
+4. frames/pass5_room3.png | Clipping/contact | Snake appears to float slightly above floor surface with no contact shadow | medium
+5. frames/pass5_room5.png | Emergence fixture fit | Snake emerges from sink but doesn't appear to fit naturally through the opening; disproportionate size relative to fixture | high
+6. frames/pass5_room5.png | Lighting/materials | Sink surface lacks realistic porcelain material properties; reflections don't match light source direction | medium
+7. frames/pass5_room5.png | Scale | Snake appears significantly larger than 1m length relative to human figure and sink dimensions | high
+```
+
+### Realism review (verbatim)
+
+```
+pass5_room1.png | The snake's body has an unnaturally smooth texture and lacks realistic scale detail | high
+pass5_room3.png | The snake has cartoonish features with oversized eyes and teeth that don't match real snake anatomy | high
+pass5_room5.png | The snake's head has a toy-like, overly stylized appearance with simplified features unlike a real reptile | medium
+```
+
+### Triage
+
+| finding | triage | evidence / action |
+|---|---|---|
+| Snake still segmented | **partially confirmed** | 30 spheres at 2.7 cm overlap heavily but remain a sphere chain; a skinned/deforming body mesh is the real fix. |
+| People distorted / hands/feet unclear | **confirmed, open** | Simple mannequins; clothing cylinders removed. Needs real character meshes/clothing. |
+| Snake head cartoonish, oversized eyes/teeth | **confirmed, design tension** | Brief explicitly asks for a big toothy mischievous smile; slit pupils added. More scale texture is open. |
+| Snake floats above floor with no contact shadow | **open / likely false** | Code rests the body ~0.5 cm above the surface; shadows exist from the ceiling light. Check with a close crop. |
+| Snake emerges from a sink in room5; sink porcelain | **false positive** | Room5 is the hotel bathroom with a bathtub, not a sink. |
+| Snake larger than 1 m (third round) vs too small (first two) | **false positive** | Measured 30×2.7 cm + 23 cm head ≈ 1.04 m; reviewers contradict one another on length. |
+| Water/fluid unconvincing; smooth scales; flat porcelain | **confirmed, open** | Added faucet/foam; still no fluid simulation, no scale texture, flat BasicShapeMaterial. |
+
+### Status after three rounds
+
+Fix pass 1 and 2 are built; `captures/pass5_*.png` are the current frames. The blind
+review loop is working: it found real orientation bugs (towel bar "arrow", sewer pipes,
+wheels), the bead-like body, the floating body and the artificial clothing tube. The
+residual realism gaps (mannequin people, scale texture, water, worn materials) need
+real character meshes and textured materials; more primitive geometry will not close
+them. Open items are the next realism pass.

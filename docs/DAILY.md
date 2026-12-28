@@ -97,3 +97,9 @@ One short entry per work block. Newest last.
   a tub faucet and foam, fixed the morgue line, lowered the room light and darkened
   the ceiling panel. Final captures are `captures/pass5_*.png`. Residual realism
   limits are recorded in QA-LOG; they need real character meshes and textured materials.
+
+- Third blind round (pass5 frames): confirmed remaining segmentation, mannequin people,
+  cartoon head, flat materials/water; false positives noted (the hotel room has a
+  bathtub, not a sink; length claims flip between rounds). No further code edits; the
+  residual gaps need real character meshes and textured materials. Three blind rounds
+  and two fix passes are recorded in QA-LOG.

@@ -116,9 +116,10 @@ whole capture takes ~20–30 s. This timing is machine-specific.
   towel bars, sewer pipes, car wheels and spouts (the hotel "floating black arrow" was
   the towel bar sticking out of the wall).
 - Scale decision reconciled: 1 m × 7.6 cm animal; openings are the lie (D012).
-- Second blind packet reviewed; fix pass 2 applied (30 body segments at 2.7 cm, slit
+- Three blind rounds complete (first 12-frame packet split due to the 4th-image HTTP
+  400; second pass3; third pass5). Fix pass 2 applied (30 body segments at 2.7 cm, slit
   pupils, rigid clothing cylinders removed, tub faucet/foam, morgue line fixed, light
-  moved and panel darkened). Final captures `captures/pass5_*.png`; `final_*.png` are
+  moved and panel darkened). Current captures `captures/pass5_*.png`; `final_*.png` are
   the before set. Residual open realism limits: mannequin people need real character
   meshes/clothing; snake skin/scales; water/fluid; textured/worn materials; ragdoll
   floor contact. Full triage in `docs/QA-LOG.md`.
