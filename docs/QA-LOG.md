@@ -148,3 +148,82 @@ wall grime; hotel towel-bar brackets. Re-capture and second blind review follow.
 
 Pending: re-capture after pass 1, build a second blind packet, run both review types
 (3-frame packets only — the provider rejects a 4th image with HTTP 400).
+
+## 2026-12-28 — second blind packet (after fix pass 1)
+
+Packet `qa/2026-12-28-second/p1,p2`: pass3_street, pass3_room0, pass3_room1,
+pass3_room3, pass3_room5, pass3_room8. Same reviewer/model; 3-frame packets.
+
+### Defect list (verbatim)
+
+p1:
+
+```
+pass3_street.png | Snake body | Snake appears too short and segmented rather than one continuous 1m-long animal; proportions don't match expected 1m x 3in size | high
+pass3_street.png | Emergence fixture | Snake doesn't convincingly emerge from sewer grate; appears to float above rather than fitting through opening | medium
+pass3_room0.png | People | Human figures lack realistic hand/foot detail and facial features; proportions are simplified | medium
+pass3_room0.png | Clipping/contact | Person on floor partially intersects with floor surface (clipping) | high
+pass3_room1.png | People | Human figures lack realistic hand/foot detail and facial features; proportions are simplified | medium
+pass3_room1.png | Clipping/contact | Person on floor partially intersects with floor surface (clipping) | high
+pass3_room0.png | Lighting/materials | Floor surfaces don't clearly read as specific materials (tile, wood) with appropriate wear; lighting/shadow consistency issues | medium
+pass3_room1.png | Lighting/materials | Floor surfaces don't clearly read as specific materials with appropriate wear; lighting/shadow consistency issues | medium
+pass3_street.png | Scale | Snake appears significantly shorter than specified 1m length when compared to surrounding fixtures | high
+```
+
+p2:
+
+```
+frames/pass3_room3.png | Snake body continuity | Snake appears as disconnected segments rather than one continuous animal | high
+frames/pass3_room3.png | Snake scale | Snake appears significantly shorter than 1m when compared to human figure | high
+frames/pass3_room3.png | Lighting | Uniform green lighting with no discernible light source or readable shadows | medium
+frames/pass3_room5.png | Emergence fixture fit | Snake sits on top of sink rather than emerging from it, causing clipping | high
+frames/pass3_room5.png | People | Human figure has unnatural ragdoll pose that doesn't convincingly read as panic/fleeing | medium
+frames/pass3_room5.png | Scale | Snake appears too small relative to bathroom fixtures (sink, tiles) | high
+frames/pass3_room8.png | Clipping/contact | Snake partially clips through morgue table surface | high
+frames/pass3_room8.png | Snake realism | Mouth and teeth appear cartoonish rather than realistic reptile features | medium
+frames/pass3_room8.png | People | Human figure's hand position doesn't match the described action of holding a clipboard | medium
+```
+
+### Realism review (verbatim)
+
+p1 (order: pass3_street, pass3_room0, pass3_room1):
+
+```
+pass3_street.png | The snake's oversized cartoonish eyes and simplified texture that don't resemble real reptile scales | high
+pass3_room0.png | The human figure's simplified, blocky anatomy with unnatural hand/foot proportions and lack of realistic detail | high
+pass3_room1.png | The pink cylindrical object covering part of the human figure that appears artificial and doesn't integrate naturally with the body | high
+```
+
+p2 (order: pass3_room3, pass3_room5, pass3_room8):
+
+```
+pass3_room3.png | The snake's cartoonish appearance with oversized teeth and eyes makes it look like a toy rather than a real reptile. | high
+pass3_room5.png | The water effect that "goes everywhere" appears artificial and doesn't simulate realistic fluid dynamics. | medium
+pass3_room8.png | The snake's plastic-like texture and exaggerated features make it look like a toy rather than a real reptile. | high
+```
+
+### Triage
+
+| finding | triage | evidence / action |
+|---|---|---|
+| Pink/pale cylinder covering the person looks artificial | **confirmed** | The rigid shirt/pants cylinders attached to one bone read as tubes, especially on ragdolls. Removed both; kept skin material, hair, eyes, mouth. Remaining people realism (mannequin anatomy, no skinned clothing) is **open** — needs real character meshes. |
+| Snake looks like a toy: cartoonish eyes/teeth, no scales | **confirmed, design tension** | The brief asks for a big toothy mischievous smile. Fix pass 2: slit pupils, 30 body segments at 2.7 cm; head scales/texture still open. |
+| Snake disconnected/segmented | **partially confirmed** | 20→30 segments at 2.7 cm (body ~81 cm + head ≈ 1.04 m); still overlapping spheres, not a skinned body. |
+| Snake "too short" / "too small" (both reviews) | **false positive** | Measured 30×2.7 + 23 cm head ≈ 1.04 m, girth 7.6 cm; the street camera foreshortens the body. Reviewers gave contradictory length claims in round 1. |
+| Snake floats above grate / emerges from a sink in room5 | **false positive** | In the street frame the snake is on the street approaching the grate, not emerging from it. Room5 has no sink; it is a bathtub and the snake sits on its rim. |
+| Water "goes everywhere" not visible / fluid fake | **confirmed (partly)** | Added a faucet, spout, handle and six foam patches to the tub; there is still no fluid simulation or realistic refraction. Open. |
+| Clipboard line without a clipboard | **confirmed** | Changed the morgue bite line to "You bite the mortician's hand. The morgue is suddenly very loud." No prop mismatch. |
+| People clip into the floor | **open** | Ragdoll settles on the floor; no clear penetration in the frames or code. Revisit with a close crop. |
+| Lighting flat/green/no source | **partly confirmed** | Green is the sewer/room palette; the ceiling fixture was still blown out by the point light 21 cm below it. Fix pass 2: light moved to z=200 and panel darkened to 0.08. Material wear remains open. |
+| Morgue table clipping | **open** | Opening at (0,−120) is 50 cm from the table's x edge; no overlap in code. The 30-segment body may swing; check in play. |
+
+### Fix pass 2 (2026-12-28)
+
+- 30 body segments at 2.7 cm spacing; slit pupils.
+- Removed rigid shirt and pants cylinders from mannequin victims.
+- Hotel: faucet + spout + handle, six foam patches; morgue bite line fixed.
+- Room main light to z=200 and ceiling panel to 0.08 (less blowout).
+- Captures: `captures/pass5_room0.png`, `room1`, `room3`, `room5`, `room8`.
+- Two blind rounds and two fix passes complete. Residual open items: character realism,
+  snake skin/scales, water/fluid, worn materials, ragdoll/floor contact — the next realism
+  pass needs real character/clothing meshes and textured materials, not more primitives.

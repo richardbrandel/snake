@@ -89,3 +89,11 @@ One short entry per work block. Newest last.
   recorded: snake length claims (1.02 m measured; reviewer contradicted itself) and the
   "countertop" in the hotel bathroom (it is a bathtub).
 - After 44 days the shader DDC was cold again; one long compile run was started to warm it.
+
+- Second blind packet (pass3 frames): confirmed the painted-cylinder clothing looked
+  artificial, the snake still read as a toy/segmented, the tub water was unconvincing,
+  and the morgue bite line mentioned a clipboard that does not exist. Removed the
+  rigid shirt/pants cylinders, went to 30 body segments at 2.7 cm, slit pupils, added
+  a tub faucet and foam, fixed the morgue line, lowered the room light and darkened
+  the ceiling panel. Final captures are `captures/pass5_*.png`. Residual realism
+  limits are recorded in QA-LOG; they need real character meshes and textured materials.

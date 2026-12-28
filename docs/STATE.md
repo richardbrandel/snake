@@ -116,9 +116,12 @@ whole capture takes ~20–30 s. This timing is machine-specific.
   towel bars, sewer pipes, car wheels and spouts (the hotel "floating black arrow" was
   the towel bar sticking out of the wall).
 - Scale decision reconciled: 1 m × 7.6 cm animal; openings are the lie (D012).
-- Pass 1 fixes are built and captured (`captures/pass3_*.png`); a second blind
-  packet (`qa/2026-12-28-second/p1,p2`) is in review with both questions. The old
-  `captures/final_*.png` remain as the before set.
+- Second blind packet reviewed; fix pass 2 applied (30 body segments at 2.7 cm, slit
+  pupils, rigid clothing cylinders removed, tub faucet/foam, morgue line fixed, light
+  moved and panel darkened). Final captures `captures/pass5_*.png`; `final_*.png` are
+  the before set. Residual open realism limits: mannequin people need real character
+  meshes/clothing; snake skin/scales; water/fluid; textured/worn materials; ragdoll
+  floor contact. Full triage in `docs/QA-LOG.md`.
 - Shader DDC was cold after the 44-day gap; the long compile run warmed it again. UBT
   again forced a one-time NetCore relink (no UnrealEditor running); no engine source
   edited. After that, `-NoEngineChanges` builds pass.

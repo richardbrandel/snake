@@ -179,10 +179,9 @@ void AVictim::AddClothes()
 		return Piece;
 	};
 
-	Shirt = AddPiece(TEXT("spine_03"), Cylinder, FVector(0.f, 0.f, 15.f),
-		FVector(0.40f, 0.27f, 0.50f), ShirtColor * 1.35f);
-	Pants = AddPiece(TEXT("pelvis"), Cylinder, FVector(0.f, 0.f, -25.f),
-		FVector(0.34f, 0.24f, 0.30f), FLinearColor(0.12f, 0.13f, 0.17f));
+	// Rigid shirt/pants cylinders read as tubes on a ragdoll; removed after the
+	// second blind review (2026-12-28). Real clothing needs skinned character
+	// meshes, recorded as open in QA-LOG.
 	Hair = AddPiece(TEXT("head"), Sphere, FVector(0.f, 0.f, 65.f),
 		FVector(0.22f, 0.22f, 0.10f), FLinearColor(0.05f, 0.035f, 0.02f));
 	FVector H = Skeleton->GetBoneLocation(FName("head"));

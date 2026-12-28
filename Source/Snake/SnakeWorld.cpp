@@ -642,7 +642,7 @@ void ASnakeWorld::BuildRooms()
 		FLinearColor(0.15f, 0.14f, 0.12f), FLinearColor(0.35f, 0.32f, 0.27f), FLinearColor(0.75f, 0.85f, 0.40f));
 
 	BuildRoom(8, 8, TEXT("morgue"), TEXT("THE MORGUE"), TEXT("hand"),
-		TEXT("You bite the mortician's hand. She keeps holding the clipboard."),
+		TEXT("You bite the mortician's hand. The morgue is suddenly very loud."),
 		FLinearColor(0.20f, 0.24f, 0.25f), FLinearColor(0.42f, 0.46f, 0.46f), FLinearColor(0.55f, 0.85f, 0.90f));
 }
 
@@ -684,7 +684,7 @@ void ASnakeWorld::BuildRoom(int32 Index, int32 Type, const FString& Key, const F
 
 	// Light.
 	APointLight* L = GetWorld()->SpawnActor<APointLight>(APointLight::StaticClass(),
-		C + FVector(0.f, -40.f, 250.f), FRotator::ZeroRotator);
+		C + FVector(0.f, -40.f, 200.f), FRotator::ZeroRotator);
 	if (L)
 	{
 		L->SetMobility(EComponentMobility::Movable);
@@ -841,6 +841,14 @@ void ASnakeWorld::BuildFixture(int32 Type, const FVector& C, const FLinearColor&
 		MakePart(Cube, C + FVector(0.f, -230.f, 60.f), FRotator::ZeroRotator, FVector(1.7f, 0.74f, 0.02f), FLinearColor(0.03f, 0.12f, 0.14f), false);
 		MakePart(Cube, C + FVector(0.f, -230.f, 72.f), FRotator::ZeroRotator, FVector(2.05f, 1.02f, 0.05f), White, false);
 		MakePart(Cylinder, C + FVector(0.f, -280.f, 52.f), FRotator::ZeroRotator, FVector(0.08f, 0.08f, 0.10f), Steel);
+		MakePart(Cylinder, C + FVector(85.f, -285.f, 80.f), FRotator::ZeroRotator, FVector(0.04f, 0.04f, 0.28f), Steel);
+		MakePart(Cylinder, C + FVector(85.f, -255.f, 96.f), FRotator(0.f, 0.f, 90.f), FVector(0.03f, 0.03f, 0.14f), Steel);
+		MakePart(Sphere, C + FVector(85.f, -285.f, 108.f), FRotator::ZeroRotator, FVector(0.05f, 0.05f, 0.05f), Steel);
+		for (int32 i = 0; i < 6; ++i)
+		{
+			MakePart(Sphere, C + FVector(-55.f + i * 22.f, -240.f + (i % 2) * 12.f, 63.f), FRotator::ZeroRotator,
+				FVector(0.22f, 0.18f, 0.02f), FLinearColor(0.50f, 0.52f, 0.50f), false);
+		}
 		MakePart(Cube, C + FVector(-260.f, -400.f, 200.f), FRotator::ZeroRotator, FVector(1.3f, 0.04f, 0.9f), FLinearColor(0.55f, 0.62f, 0.62f), false);
 		Rooms[Index].Opening = C + FVector(0.f, -230.f, 62.f);
 		break;
@@ -913,7 +921,7 @@ void ASnakeWorld::DressRoom(int32 Type, const FVector& C, const FLinearColor& Ac
 			FVector(7.9f, 0.02f, 0.035f), Wall * 1.25f, false);
 	}
 	MakePart(Cube, C + FVector(0.f, 0.f, 306.f), FRotator::ZeroRotator, FVector(1.6f, 0.5f, 0.04f),
-		FLinearColor(0.22f, 0.22f, 0.20f), false);
+		FLinearColor(0.08f, 0.08f, 0.075f), false);
 
 	// A wet patch near the fixture.
 	MakePart(Sphere, C + FVector(60.f, -240.f, 2.f), FRotator::ZeroRotator, FVector(0.55f, 0.38f, 0.012f), Wet, false);

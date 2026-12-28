@@ -154,9 +154,9 @@ void ASnakePawn::BuildBody()
 	RightEye = MakePart(Sphere, FVector(9.5f, 5.8f, 8.0f), FRotator::ZeroRotator,
 		FVector(0.050f, 0.050f, 0.050f), FLinearColor(0.72f, 0.55f, 0.08f));
 	MakePart(Sphere, FVector(10.3f, -5.8f, 8.0f), FRotator::ZeroRotator,
-		FVector(0.026f, 0.026f, 0.026f), EyeBlack);
+		FVector(0.012f, 0.012f, 0.034f), EyeBlack);
 	MakePart(Sphere, FVector(10.3f, 5.8f, 8.0f), FRotator::ZeroRotator,
-		FVector(0.026f, 0.026f, 0.026f), EyeBlack);
+		FVector(0.012f, 0.012f, 0.034f), EyeBlack);
 
 	// Nostrils, a forked tongue and a few dark dorsal marks: reptile detail on a
 	// deliberately cartoonish head.
