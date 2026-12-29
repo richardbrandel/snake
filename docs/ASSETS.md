@@ -5,10 +5,16 @@ be completed, the asset is not used.
 
 | file | source | author | licence | used in |
 |---|---|---|---|---|
-| `Content/Characters/Mannequins/**` (SKM_Manny_Simple, SKM_Quinn_Simple, animations, materials, physics asset) | `/data/UnrealEngine/Templates/TemplateResources/High/Characters/Content/Mannequins` (Epic Games UE 5.8 template resource) | Epic Games | Unreal Engine EULA (use within UE projects) | all 14 victims |
+| `Content/Characters/Mannequins/**` (SKM_Manny_Simple, SKM_Quinn_Simple, animations, materials, physics asset) | `/data/UnrealEngine/Templates/TemplateResources/High/Characters/Content/Mannequins` (Epic Games UE 5.8 template resource) | Epic Games | Unreal Engine EULA (use within UE projects) | 13 of 14 victims (all except Maya) |
 | `/Engine/BasicShapes/{Cube,Sphere,Cylinder,Cone,Plane}.uasset` and `BasicShapeMaterial` | Unreal Engine 5.8.3 installation | Epic Games | Unreal Engine EULA | all level geometry |
 | `assets/snake_icon.png` | generated in this repo by `tools/make_icon.py` | this project | CC0 | desktop icon and launcher |
 | procedural screams, yelps, chomp and sewer drone | generated at runtime in `Victim.cpp` / `SnakeWorld.cpp` | this project | CC0 | victim panic/bite, ambience |
+| `Content/Characters/Maya/**` — BP_Maya, body/face/outfit meshes, grooms, textures, materials, MetaHuman skeleton/ABPs (447 MB) | copied from the standalone `character-library` repo (built there from the engine `Aera` preset and the DefaultGarment/BobStraight optional content) | Epic Games content + character-library edits | Epic's MetaHuman / Unreal Engine terms; same licence rows as the library (`character-library/docs/ASSETS.md`) | Maya, the Kitchen woman |
+| `/Game/Characters/Maya/Animation/Retargeted/Mixamo_Unarmed_Idle_WithSkin_Anim` | Mixamo "Unarmed Idle" (Without Skin, plus the with-skin X Bot source used for retargeting), retargeted in character-library | Animations by Adobe Mixamo | Adobe Mixamo terms; free use in projects, not standalone redistribution — confirm current terms before shipping | Maya's idle |
+| `/Game/Characters/Maya/Animation/Retargeted/Mixamo_Jogging_WithSkin_Anim` | Mixamo "Jogging" (With Skin, In Place), retargeted in character-library | Adobe Mixamo | same Mixamo terms | Maya's panic jog |
+| `/Game/Characters/Maya/Animation/Retargeted/Mixamo_Death_WithSkin_Anim` | Mixamo "Death" / "Death From Standing Idle" (With Skin), retargeted in character-library | Adobe Mixamo | same Mixamo terms | Maya's bite reaction |
 
-No third-party downloads, no ripped game assets, no non-commercial licences. If a real
-character or texture pack is added later, add its row before importing it.
+No ripped game assets and no non-commercial licences. The Maya MetaHuman and three
+Mixamo clips are the first third-party downloads; their rows above (and the more detailed
+manifest in `character-library/docs/ASSETS.md`) are the licence record. If a real texture
+pack or another character is added, add its row before importing it.

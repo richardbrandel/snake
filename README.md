@@ -21,6 +21,11 @@ Toilet (ass), kitchen sink (nose), shower (calf), school locker room (four kids,
 restaurant kitchen (chef's nose), hotel bathroom (guest's toe), hospital washroom
 (nurse's hand), office break room (intern's ear), morgue (mortician's hand).
 
+The kitchen woman is **Maya**, the first Character Library MetaHuman. She is the
+nose-bite victim of the KITCHEN tunnel; her panic/death animations are Mixamo
+retargeted to her MetaHuman skeleton. Captures: `captures/maya_kitchen_jog.png` and
+`captures/maya_kitchen_bite.png`.
+
 ## Build
 
 Engine: `/data/UnrealEngine` (UE 5.8.3). From this directory:

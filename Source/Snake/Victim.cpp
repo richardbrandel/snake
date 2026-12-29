@@ -3,9 +3,11 @@
 #include "Animation/AnimSequence.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/PrimitiveComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
+#include "Engine/Engine.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
@@ -139,6 +141,104 @@ void AVictim::BeginPlay()
 	Shout->SetVisibility(false);
 
 	RetargetTimer = FMath::FRandRange(0.5f, 1.5f);
+
+	// 2026-12-29: the Character Library prototype. The kitchen's woman is Maya,
+	// a MetaHuman from /Game/Characters/Maya, drawn by a nested BP_Maya actor.
+	// The original mannequin stays as the hidden gameplay/fallback body.
+	if (VictimName == TEXT("Maya"))
+	{
+		BuildMaya();
+	}
+}
+
+void AVictim::BuildMaya()
+{
+	UClass* MayaClass = StaticLoadClass(AActor::StaticClass(), nullptr,
+		TEXT("/Game/Characters/Maya/Maya/BP_Maya.BP_Maya_C"));
+	UAnimSequence* Idle = LoadObject<UAnimSequence>(nullptr,
+		TEXT("/Game/Characters/Maya/Animation/Retargeted/Mixamo_Unarmed_Idle_WithSkin_Anim.Mixamo_Unarmed_Idle_WithSkin_Anim"));
+	if (!MayaClass || !Idle || !GetWorld())
+	{
+		UE_LOG(LogTemp, Warning, TEXT("HI: Maya class/idle missing (class=%s idle=%s); keeping the mannequin"),
+			*GetNameSafe(MayaClass), *GetNameSafe(Idle));
+		return;
+	}
+
+	FActorSpawnParameters SpawnParams;
+	SpawnParams.Owner = this;
+	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	AActor* Actor = GetWorld()->SpawnActor<AActor>(MayaClass, GetActorTransform(), SpawnParams);
+	if (!Actor)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("HI: Maya BP failed to spawn; keeping the mannequin"));
+		return;
+	}
+	Actor->AttachToActor(this, FAttachmentTransformRules::KeepWorldTransform);
+	Actor->SetActorRelativeLocation(FVector(0.f, 0.f, -88.f));
+	Actor->SetActorRelativeRotation(FRotator(0.f, -90.f, 0.f));
+
+	TArray<USkeletalMeshComponent*> MayaComponents;
+	Actor->GetComponents<USkeletalMeshComponent>(MayaComponents);
+	for (USkeletalMeshComponent* Component : MayaComponents)
+	{
+		if (Component && Component->GetFName() == TEXT("Body"))
+		{
+			MayaBody = Component;
+			break;
+		}
+	}
+	if (!MayaBody)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("HI: Maya BP has no Body component; keeping the mannequin"));
+		Actor->Destroy();
+		return;
+	}
+
+	// She is a visual stand-in for the victim, not a second collision body.
+	TArray<UPrimitiveComponent*> MayaPrimitives;
+	Actor->GetComponents<UPrimitiveComponent>(MayaPrimitives);
+	for (UPrimitiveComponent* Primitive : MayaPrimitives)
+	{
+		if (Primitive)
+		{
+			Primitive->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			Primitive->SetGenerateOverlapEvents(false);
+		}
+	}
+
+	// Hide the whole mannequin, including the face/eye/hair static parts attached to it.
+	if (Skeleton)
+	{
+		Skeleton->SetVisibility(false, true);
+		Skeleton->SetHiddenInGame(true, true);
+	}
+	TArray<UStaticMeshComponent*> OldStatic;
+	GetComponents<UStaticMeshComponent>(OldStatic);
+	for (UStaticMeshComponent* Piece : OldStatic)
+	{
+		if (Piece)
+		{
+			Piece->SetVisibility(false, true);
+			Piece->SetHiddenInGame(true, true);
+		}
+	}
+
+	MayaIdleAnim = Idle;
+	MayaJogAnim = LoadObject<UAnimSequence>(nullptr,
+		TEXT("/Game/Characters/Maya/Animation/Retargeted/Mixamo_Jogging_WithSkin_Anim.Mixamo_Jogging_WithSkin_Anim"));
+	MayaDeathAnim = LoadObject<UAnimSequence>(nullptr,
+		TEXT("/Game/Characters/Maya/Animation/Retargeted/Mixamo_Death_WithSkin_Anim.Mixamo_Death_WithSkin_Anim"));
+	MayaActor = Actor;
+	bMaya = true;
+
+	// The existing Panic/GetBitten calls keep working: PlayAnim now goes to MayaBody.
+	IdleAnim = MayaIdleAnim;
+	JogAnim = MayaJogAnim ? MayaJogAnim : MayaIdleAnim;
+	DeathAnim = MayaDeathAnim ? MayaDeathAnim : MayaIdleAnim;
+	PlayAnim(IdleAnim, true);
+
+	UE_LOG(LogTemp, Display, TEXT("HI: kitchen woman is Maya MetaHuman (jog=%s death=%s)"),
+		*GetNameSafe(JogAnim), *GetNameSafe(DeathAnim));
 }
 
 void AVictim::AddClothes()
@@ -224,6 +324,11 @@ void AVictim::AddClothes()
 
 void AVictim::PlayAnim(UAnimSequence* Anim, bool bLoop)
 {
+	if (bMaya && MayaBody && Anim)
+	{
+		MayaBody->PlayAnimation(Anim, bLoop);
+		return;
+	}
 	if (Anim && Skeleton)
 	{
 		Skeleton->PlayAnimation(Anim, bLoop);
@@ -330,7 +435,14 @@ void AVictim::GetBitten()
 			FMath::FRandRange(0.75f, 1.0f));
 	}
 
-	if (!bFallback && Skeleton)
+	if (bMaya)
+	{
+		// The MetaHuman death clip plays on her own body; do not ragdoll the hidden
+		// mannequin or collapse the whole capsule (that would move her face as well).
+		PlayAnim(DeathAnim, false);
+		Capsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	}
+	else if (!bFallback && Skeleton)
 	{
 		PlayAnim(DeathAnim, false);
 		Skeleton->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);

@@ -38,6 +38,9 @@ protected:
 	void AddClothes();
 	void Retarget();
 	void PlayAnim(UAnimSequence* Anim, bool bLoop);
+	/** Maya (the Character Library MetaHuman) is drawn as a nested BP_Maya actor while the
+	 *  original mannequin stays attached and hidden as the gameplay/fallback body. */
+	void BuildMaya();
 
 	UPROPERTY()
 	UCapsuleComponent* Capsule;
@@ -78,6 +81,21 @@ protected:
 	UPROPERTY()
 	UAnimSequence* DeathAnim;
 
+	UPROPERTY()
+	AActor* MayaActor;
+
+	UPROPERTY()
+	USkeletalMeshComponent* MayaBody;
+
+	UPROPERTY()
+	UAnimSequence* MayaIdleAnim;
+
+	UPROPERTY()
+	UAnimSequence* MayaJogAnim;
+
+	UPROPERTY()
+	UAnimSequence* MayaDeathAnim;
+
 	FVector HomeLocation = FVector::ZeroVector;
 	FRotator HomeFacing = FRotator::ZeroRotator;
 	FVector MoveTarget = FVector::ZeroVector;
@@ -86,6 +104,7 @@ protected:
 	bool bBitten = false;
 	bool bFemale = false;
 	bool bFallback = false;
+	bool bMaya = false;
 	bool bPanicking = false;
 	float PanicDelay = 0.f;
 	FString VictimName;

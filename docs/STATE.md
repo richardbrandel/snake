@@ -26,9 +26,11 @@ Read this first on every resume. The charter is `docs/CHARTER.md`; decisions are
 - **Split screen** on emergence: left = first-person snake view (scene capture at the
   head), right = fixed room camera (scene capture), both drawn as 640×720 render targets
   by the HUD. Exiting the room turns it off.
-- **Victims**: UE template mannequins (Simple meshes) with idle / jog / death animations;
-  shout "!", flee, and ragdoll when bitten. Procedural screams are synthesised at
-  runtime; a low procedural drone plays in the world.
+- **Victims**: 13 of the 14 are UE template mannequins (Simple meshes) with idle / jog /
+  death animations; the kitchen's woman is **Maya**, the first Character Library
+  MetaHuman. All shout "!", flee, and the mannequins ragdoll when bitten; Maya plays her
+  own Mixamo-retargeted death clip. Procedural screams are synthesised at runtime; a low
+  procedural drone plays in the world.
 - **Bite**: LMB, 245 cm reach in front; per-room bite line in the HUD; the objective
   counts unique rooms bitten; E near the fixture slips back into the sewer.
 - **Desktop icon** named Snake at `~/Desktop/Snake.desktop` and in the application menu;
@@ -142,3 +144,64 @@ whole capture takes ~20–30 s. This timing is machine-specific.
 - If the icon must survive the sibling's captures, package a Linux build (binary name
   `Snake`) and point the desktop entry at it.
 - Polish pass on the actual realism findings: materials, lighting, wear, camera framing.
+
+
+## Maya in the Kitchen (2026-12-29)
+
+Richard asked for the first Character Library character to be inserted into the game; the
+jeans/sneakers were explicitly deferred. **Maya is the kitchen's woman** — the nose-bite
+victim at `C + (0, -190, 88)` in room index 1 (`THE KITCHEN`). Reach her by taking the
+KITCHEN tunnel: in `BuildSewer` it is `Mouths[1] = { X 4100, Side -1, Room 1 }`, at the hub
+end of the corridor beside the TOILET tunnel.
+
+- The 447 MB runtime character was copied into `Content/Characters/Maya/` (the standalone
+  library keeps its own copy in `character-library/Content/Characters/Maya/` and the
+  master `MetaHumans/Maya.uasset` was not copied). `Snake.uproject` enables only the
+  MetaHuman plugins needed to load it: `MetaHumanCharacter`, `MetaHumanSDK`,
+  `MetaHumanCoreTech`. `MetaHumanGenerator` was tried and removed: its editor Python
+  startup script errors in `-game` (`MetaHumanCharacterEditorSubsystem` unavailable) and
+  it is not needed at runtime.
+- `AVictim::BuildMaya()` (Victim.cpp) spawns `/Game/Characters/Maya/Maya/BP_Maya` for the
+  victim named `Maya`; it attaches the nested actor to the victim capsule at the same
+  foot line and facing, hides the original mannequin plus its face/hair/clothes, clears
+  collision on all of Maya's components, and routes gameplay animation through her
+  `Body` component. The existing capsule remains the gameplay body, so the room's panic,
+  clamp, proximity and bite code are unchanged. `PlayAnim` now branches to Maya's body;
+  `GetBitten` plays her death clip and does **not** ragdoll the hidden mannequin.
+- Clips on Maya's MetaHuman skeleton: `Mixamo_Unarmed_Idle_WithSkin_Anim` (idle, 1.90 s),
+  `Mixamo_Jogging_WithSkin_Anim` (panic, 2.57 s, downloaded In Place), and
+  `Mixamo_Death_WithSkin_Anim` (bite, 3.03 s). All three are under
+  `/Game/Characters/Maya/Animation/Retargeted/`. Jogging and Death were downloaded from
+  Mixamo and IK-retargeted from the X Bot asset, using the same pipeline as the library's
+  idle. If a clip is missing, the code falls back to the idle (mannequin if the BP or idle
+  is missing).
+- The kitchen bite line now reads "You come up the sink and bite Maya's nose." Its
+  `VictimName` is `Maya`; the HUD still only shows the room title and bite line.
+- She keeps the library look: dark hair, charcoal velour T-shirt, the default light
+  shorts and bare feet (the user said to skip jeans/sneakers for now). The build result
+  has no LOD/cooking optimization beyond what MetaHuman produced; the extra content is
+  447 MB in the repo.
+- Verified by the offscreen harness: `-SnakeDemoRoom=1 -SnakeShot -SnakeShotDelay=8`
+  reaches the Kitchen with Maya visible and in a jog pose (`captures/maya_kitchen_jog.png`);
+  with `-SnakeAutoBite -SnakeShotDelay=10` the HUD reaches `BITE IN ALL 9 ROOMS 1 / 9` and
+  she is lying on the floor from the death clip (`captures/maya_kitchen_bite.png`). Logs:
+  `HI: kitchen woman is Maya MetaHuman (jog=Mixamo_Jogging_WithSkin_Anim
+  death=Mixamo_Death_WithSkin_Anim)`, invariant 9/9/9/14, no missing-asset errors. Build:
+  `Result: Succeeded`. The test run also made `Config/*.ini` clean again (no game config
+  changes were committed).
+- Library-side note: the character-library project briefly saved its capture studio
+  actors into the shared engine's `/Engine/Maps/Entry` because a failed
+  `LevelEditorSubsystem.NewLevel` was not checked. Those 8 extra actors were removed on
+  2026-12-29 (the map now holds only PlayerStart0) and the Snake run after that shows no
+  dangling `/Game/Characters/Maya/Capture/...` loads. The library scripts now guard on
+  `new_level` succeeding; details in character-library `docs/STATE.md`.
+
+### Still open for Maya
+
+- Jeans and white sneakers — deferred by Richard (barefoot, shorts).
+- The game does not have Maya's full armed/pistol locomotion set; only idle/jog/death are
+  used because the Snake victim only ever needs those. Her face ABP still runs its own
+  idle expression.
+- The two copies of the runtime content (library + Snake) are deliberate for now; D015's
+  future plugin/shared-content step would remove the duplication. No Intruder assets or
+  project were touched.

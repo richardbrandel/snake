@@ -614,7 +614,7 @@ void ASnakeWorld::BuildRooms()
 		FLinearColor(0.20f, 0.28f, 0.22f), FLinearColor(0.38f, 0.42f, 0.36f), FLinearColor(0.55f, 0.85f, 0.60f));
 
 	BuildRoom(1, 1, TEXT("kitchen"), TEXT("THE KITCHEN"), TEXT("nose"),
-		TEXT("You come up the sink and bite her nose."),
+		TEXT("You come up the sink and bite Maya's nose."),
 		FLinearColor(0.20f, 0.13f, 0.08f), FLinearColor(0.42f, 0.36f, 0.26f), FLinearColor(1.00f, 0.68f, 0.30f));
 
 	BuildRoom(2, 2, TEXT("shower"), TEXT("THE SHOWER"), TEXT("calf"),
@@ -721,7 +721,8 @@ void ASnakeWorld::BuildRoom(int32 Index, int32 Type, const FString& Key, const F
 		SpawnVictim(Index, C + FVector(0.f, -120.f, 88.f), 90.f, TEXT("a man"), BitePart, BiteLine, false, ShirtA);
 		break;
 	case 1:
-		SpawnVictim(Index, C + FVector(0.f, -190.f, 88.f), -90.f, TEXT("a woman"), BitePart, BiteLine, true, ShirtB);
+		// 2026-12-29: Maya, the first Character Library MetaHuman, replaces the kitchen woman.
+		SpawnVictim(Index, C + FVector(0.f, -190.f, 88.f), -90.f, TEXT("Maya"), BitePart, BiteLine, true, ShirtB);
 		break;
 	case 2:
 		SpawnVictim(Index, C + FVector(100.f, -140.f, 88.f), -90.f, TEXT("a woman"), BitePart, BiteLine, true, SkinShirt);

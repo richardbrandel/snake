@@ -103,3 +103,34 @@ One short entry per work block. Newest last.
   bathtub, not a sink; length claims flip between rounds). No further code edits; the
   residual gaps need real character meshes and textured materials. Three blind rounds
   and two fix passes are recorded in QA-LOG.
+
+
+## 2026-12-29 — Maya inserted into Snake's Kitchen
+
+- Richard deferred jeans/sneakers and asked for the first Character Library character in
+  the game plus the room she is in. Placed her in **THE KITCHEN** (room 1), replacing the
+  existing "a woman" nose-bite victim; victim name now `Maya`, bite line now mentions Maya.
+- Copied the built runtime Maya content (447 MB) from character-library into
+  `Content/Characters/Maya/`; copied the retargeted Mixamo idle as well. Enabled
+  `MetaHumanCharacter`, `MetaHumanSDK`, `MetaHumanCoreTech` in `Snake.uproject` (removed
+  `MetaHumanGenerator` after its Python editor init errored in `-game`; not needed).
+- Added a `Maya` branch to `AVictim`: spawns `BP_Maya`, attaches it to the victim capsule
+  at the mannequin's foot line, hides the mannequin and its face/hair/clothes, clears
+  collision on Maya's components, and routes animation to her Body component. The
+  capsule/gameplay stays as before; `GetBitten` plays her death clip instead of ragdolling
+  the hidden mannequin.
+- Downloaded two more Mixamo clips (Richard's signed-in account, headless browser):
+  `Jogging` in place and `Death`, both with skin. Imported/retargeted them from X Bot to
+  Maya's MetaHuman skeleton with the same IK Rig/Retargeter flow as the idle. Result:
+  idle 1.90 s, jog 2.57 s, death 3.03 s, all on `metahuman_base_skel`.
+- Verified with the Snake offscreen harness: Build `Result: Succeeded`; entering the
+  Kitchen shows Maya and her panic jog (`captures/maya_kitchen_jog.png`), and auto-bite
+  reaches 1/9 with her death on the floor (`captures/maya_kitchen_bite.png`). Log line:
+  `HI: kitchen woman is Maya MetaHuman (jog=Mixamo_Jogging_WithSkin_Anim
+  death=Mixamo_Death_WithSkin_Anim)`; `SNAKE INVARIANT rooms=9 openings=9 tunnels=9
+  victims=14`; no missing material errors after cleanup.
+- Cleanup: an earlier character-library capture-scene run had saved 8 studio actors into
+  the shared engine `/Engine/Maps/Entry` after `NewLevel` silently failed; cleaned there
+  (PlayerStart kept) and verified no dangling Capture material loads. Removed
+  `MetaHumanGenerator` from Snake. Restored/checked `Config/` after `-game`; not committed.
+  No Intruder project (HIUnreal) was modified.

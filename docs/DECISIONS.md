@@ -160,3 +160,24 @@ one material parameter convention, LODs and physics assets in the library, gamep
 Blueprints and AnimBlueprints per game, and a licence line per character. The exact
 character tool (Character Creator + iClone vs MetaHuman + Mixamo + Blender) is still
 open; decide before creating the first batch.
+
+
+## D016 — 2026-12-29 — Maya as the Kitchen victim
+
+Richard asked to put the first Character Library character into Snake and to be told which
+room; he explicitly deferred jeans/sneakers. Put Maya (the Aera-derived MetaHuman) in the
+**KITCHEN** (room index 1), the existing nose-bite woman, naming the victim `Maya` and
+changing the bite line to "…bite Maya's nose." Keep the library standalone (D015) and
+copy its built runtime content into Snake's `Content/Characters/Maya` for now; the future
+plugin/shared-content step can remove the duplication.
+
+Implement the game integration as a branch inside `AVictim` rather than a second gameplay
+actor: spawn `BP_Maya` as a nested actor attached to the existing victim capsule, hide the
+mannequin, and let the existing panic/movement/bite logic drive the capsule. Route
+`PlayAnim` to Maya's `Body`, use Mixamo-retargeted idle / Jogging (In Place) / Death clips
+on her MetaHuman skeleton, and on bite play the death clip instead of ragdolling the hidden
+mannequin. This keeps the room's AI, invariant count (14 victims) and the new HUD bite line
+intact. `MetaHumanCharacter`, `MetaHumanSDK`, `MetaHumanCoreTech` are enabled in the
+Snake project; `MetaHumanGenerator` was removed because its editor Python init errors in
+`-game` and it is not needed at runtime. See STATE.md "Maya in the Kitchen" and the two
+captures in `captures/`.
