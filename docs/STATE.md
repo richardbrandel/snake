@@ -127,6 +127,15 @@ whole capture takes ~20–30 s. This timing is machine-specific.
   again forced a one-time NetCore relink (no UnrealEditor running); no engine source
   edited. After that, `-NoEngineChanges` builds pass.
 
+## Character library (2026-12-29)
+
+- Richard: build the character library standalone now; sharing with Intruder comes
+  later, so keep it flexible (D015). No Intruder project changes.
+- Canonical rig, scale, material convention, LODs/physics assets and licence manifest
+  belong in the library from the start; gameplay/AnimBlueprints stay per game.
+- Tool choice still open: Character Creator + iClone (paid, fastest variety) vs
+  MetaHuman + Mixamo + Blender (free). Test one character end-to-end first.
+
 ## Next
 
 - Triage the 2026-12-28 reviews, fix confirmed defects, recapture and re-review.

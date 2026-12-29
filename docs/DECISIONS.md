@@ -147,3 +147,16 @@ only `FILE | ITEM | WHAT IS WRONG | CONFIDENCE`; the realism review returns one 
 frame answering "what is the least real thing in this frame?". Findings are pasted
 verbatim into `docs/QA-LOG.md` and triaged confirmed / false positive / open. A
 reviewer's list is evidence, not a verdict.
+
+## D015 — 2026-12-29 — character library: standalone now, shareable later
+
+Chose to build the character library as its own source-of-truth folder (source files,
+exports, previews, licence manifest) with an Unreal plugin-content-shaped export over
+putting characters directly inside the Snake project, because Richard wants the option
+to hand the same library to Intruder later without rework. **No Intruder integration
+now**: do not edit the Intruder project, do not wire up a shared plugin with it yet.
+Keep the library flexible: one canonical rig/skeleton, consistent scale/orientation,
+one material parameter convention, LODs and physics assets in the library, gameplay
+Blueprints and AnimBlueprints per game, and a licence line per character. The exact
+character tool (Character Creator + iClone vs MetaHuman + Mixamo + Blender) is still
+open; decide before creating the first batch.
