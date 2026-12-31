@@ -5,6 +5,7 @@
 #include "SnakePawn.generated.h"
 
 class USphereComponent;
+class AVictim;
 class UFloatingPawnMovement;
 class USpringArmComponent;
 class UCameraComponent;
@@ -12,6 +13,8 @@ class UStaticMesh;
 class UStaticMeshComponent;
 class USceneCaptureComponent2D;
 class UTextureRenderTarget2D;
+class UProceduralMeshComponent;
+class UMaterialInterface;
 
 UCLASS()
 class SNAKE_API ASnakePawn : public APawn
@@ -25,6 +28,14 @@ public:
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
 	void Bite();
+	bool BiteReady() const { return !bEmerging && !IsHolding() && BiteCooldown <= 0.f; }
+	bool IsHolding() const { return HoldEnd > 0.; }
+	float HoldRemaining() const;
+	AVictim* HeldPerson() const;
+	void Latch(AVictim* Person);
+	void ReleaseBite();
+	FVector BiteAim() const { return GetControlRotation().Vector().GetSafeNormal2D(); }
+	FVector2D StrikePoint(const FVector& Point) const;
 	void ShowMessage(const FString& Message, float Seconds = 2.5f);
 	FString GetStatusMessage() const;
 	FString GetBiteMessage() const;
@@ -34,6 +45,7 @@ public:
 	void SetEmerged(bool bNewEmerged);
 
 	void BeginEmergence(const FVector& HeadStart, const FVector& HeadEnd);
+	void BeginFixtureEmergence(const FVector& Opening, float FloorZ, float FrontExtent, bool bRaised);
 	void EndEmergence();
 	void ResetBody();
 	void SlipAway();
@@ -50,6 +62,16 @@ protected:
 	void BuildBody();
 	void UpdateBody(float DeltaSeconds);
 	void SnapToGround();
+	void UpdateSkin();
+	void UpdateFace();
+	void FollowBite();
+	TWeakObjectPtr<AVictim> Held;
+	double HoldEnd = 0.;
+	FVector PreBite = FVector::ZeroVector;
+	FVector BiteCamera = FVector::ZeroVector;
+	FVector SampleTrail(float Distance) const;
+	FVector SampleEmergenceRoute(float Distance) const;
+	void StartEmergenceRoute(float Duration);
 
 	UStaticMeshComponent* MakePart(UStaticMesh* Mesh, const FVector& Location, const FRotator& Rotation,
 		const FVector& Scale, const FLinearColor& Color);
@@ -67,7 +89,7 @@ protected:
 	UCameraComponent* Camera;
 
 	UPROPERTY()
-	TArray<UStaticMeshComponent*> BodySegments;
+	UProceduralMeshComponent* SkinMesh;
 
 	UPROPERTY()
 	USceneCaptureComponent2D* SnakeCapture;
@@ -76,10 +98,10 @@ protected:
 	UTextureRenderTarget2D* SnakeRT;
 
 	UPROPERTY()
-	UStaticMeshComponent* HeadMesh;
+	UProceduralMeshComponent* JawMesh;
 
 	UPROPERTY()
-	UStaticMeshComponent* MouthMesh;
+	UProceduralMeshComponent* TongueMesh;
 
 	UPROPERTY()
 	UStaticMeshComponent* LeftEye;
@@ -88,10 +110,19 @@ protected:
 	UStaticMeshComponent* RightEye;
 
 	UPROPERTY()
-	TArray<UStaticMeshComponent*> UpperTeeth;
+	TArray<UMaterialInterface*> SkinMaterials;
 
-	UPROPERTY()
-	TArray<UStaticMeshComponent*> LowerTeeth;
+	// World-space distance-sampled trail and skin rings; geometry is separate from
+	// the collision primitive and never inherits its rotation a second time.
+	TArray<FVector> Trail;
+	TArray<FVector> Spine;
+	TArray<FVector> SkinVertices;
+	TArray<FVector> SkinNormals;
+	TArray<FVector2D> SkinUV;
+	TArray<FLinearColor> SkinColors;
+	TArray<int32> SkinTriangles[3];
+	float TravelDistance = 0.f;
+	bool bSkinCreated = false;
 
 	float ForwardInput = 0.f;
 	float RightInput = 0.f;
@@ -103,6 +134,12 @@ protected:
 	bool bEmerging = false;
 	float EmergeTime = 0.f;
 	float EmergeDuration = 1.4f;
+	TArray<FVector> EmergeRoute;
+	TArray<float> EmergeRouteLengths;
+	float EmergeRouteDistance = 0.f;
+	float EmergeFloorZ = 0.f;
+	float EmergeFrontY = 0.f;
+	bool bFixtureEmergence = false;
 	FVector EmergeStart = FVector::ZeroVector;
 	FVector EmergeEnd = FVector::ZeroVector;
 
@@ -110,9 +147,7 @@ protected:
 	float StatusMessageUntil = 0.f;
 	FString BiteMessage;
 	float BiteMessageUntil = 0.f;
-	float DebugLogTimer = 0.f;
 	float NextBodyWarn = 0.f;
 
-	static constexpr int32 BodySegmentCount = 30;
-	static constexpr float BodySpacing = 2.7f;
+	static constexpr float TrailSpacing = 0.75f;
 };

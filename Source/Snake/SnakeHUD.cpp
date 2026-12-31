@@ -7,6 +7,7 @@
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "SnakePawn.h"
+#include "Victim.h"
 #include "SnakeWorld.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
@@ -35,6 +36,21 @@ void ASnakeHUD::DrawHUD()
 	UFont* Small = GEngine ? GEngine->GetMediumFont() : nullptr;
 
 	static const bool bNoSplit = FParse::Param(FCommandLine::Get(), TEXT("SnakeNoSplit"));
+	AVictim* Target = World && Snake && Snake->BiteReady() ? World->FindBiteTarget(Snake->GetActorLocation(), Snake->BiteAim()) : nullptr;
+	const FLinearColor Ink = Target ? FLinearColor(1.f,.24f,.008f) : FLinearColor(.55f,1.f,.27f);
+	auto Crosshair = [&](float X, float Y)
+	{
+		for (float Sign : {-1.f,1.f})
+		{
+			for (float Weight : {5.f,2.5f})
+			{
+				const FLinearColor Color = Weight > 3 ? FLinearColor::Black : Ink;
+				DrawLine(X+Sign*5,Y,X+Sign*17,Y,Color,Weight);
+				DrawLine(X,Y+Sign*5,X,Y+Sign*17,Color,Weight);
+			}
+		}
+		DrawRect(Ink,X-1.5f,Y-1.5f,3,3);
+	};
 	if (!bNoSplit && World && World->IsSplit() && Snake && Snake->GetSnakeRT() && World->GetRoomRT())
 	{
 		// The whole screen is ours: a black card, then the two eyes.
@@ -57,6 +73,22 @@ void ASnakeHUD::DrawHUD()
 		GetTextSize(Objective, OW, OH, Small, 1.0f);
 		DrawText(Objective, FLinearColor(0.95f, 0.75f, 0.30f), W - OW - 24.f, 20.f, Small, 1.0f);
 
+		FVector2D Aim(.5,.5);
+		if (Target) Aim = Snake->StrikePoint(Target->BitePoint());
+		if (!Snake->IsHolding()) Crosshair(W*.5f*Aim.X,H*Aim.Y);
+		FString BiteHint = Target ? FString::Printf(TEXT("BITE NOW: %s   |   Left click or Left Ctrl"), *Target->GetVictimName())
+			: FString(TEXT("Aim with mouse. Orange = bite!  Left click or Left Ctrl"));
+		if (AVictim* Held = Snake->HeldPerson())
+		{
+			BiteHint = FString::Printf(TEXT("HOLDING ON: %s   |   Release in %.1f s"), *Held->GetVictimName(), Snake->HoldRemaining());
+			DrawRect(FLinearColor::Black,14,H-49,W*.45f,7);
+			DrawRect(FLinearColor(1,.25f,.01f),14,H-49,W*.045f*Snake->HoldRemaining(),7);
+		}
+		DrawText(FString::Printf(TEXT("BITES  %d"),Snake->GetBiteCount()), FLinearColor(1,.55f,.18f),22,72,Small,1.f);
+		float HintWidth = 0.f, HintHeight = 0.f;
+		GetTextSize(BiteHint, HintWidth, HintHeight, Small, 1.f);
+		DrawRect(FLinearColor(0,0,0,.72f), 14.f, H-39.f, HintWidth+20.f, HintHeight+12.f);
+		DrawText(BiteHint, Ink, 24.f, H-33.f, Small, 1.f);
 		const FString Prompt = World->GetPrompt();
 		if (!Prompt.IsEmpty())
 		{
@@ -83,15 +115,13 @@ void ASnakeHUD::DrawHUD()
 	}
 
 	DrawText(TEXT("SNAKE"), FLinearColor(0.62f, 0.95f, 0.30f), 36.f, 26.f, Big, 1.7f);
-	DrawText(TEXT("a very short animal with a very large mouth"), FLinearColor(0.55f, 0.65f, 0.50f),
+	DrawText(TEXT("beneath the building"), FLinearColor(0.55f, 0.65f, 0.50f),
 		38.f, 74.f, Small, 0.9f);
 
-	DrawText(TEXT("W A S D  move        MOUSE  look        LMB  bite        E  slip away"),
+	DrawText(TEXT("W A S D  move        MOUSE  look        Left click or Left Ctrl  bite        E  slip away"),
 		FLinearColor(0.80f, 0.82f, 0.76f), 36.f, H - 52.f, Small, 1.0f);
 
-	const FLinearColor Reticle(0.70f, 1.0f, 0.35f, 0.9f);
-	DrawLine(W * 0.5f - 13.f, H * 0.5f, W * 0.5f + 13.f, H * 0.5f, Reticle, 1.4f);
-	DrawLine(W * 0.5f, H * 0.5f - 13.f, W * 0.5f, H * 0.5f + 13.f, Reticle, 1.4f);
+	Crosshair(W*.5f,H*.5f);
 
 	if (World)
 	{

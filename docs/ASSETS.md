@@ -5,6 +5,10 @@ be completed, the asset is not used.
 
 | file | source | author | licence | used in |
 |---|---|---|---|---|
+| `Source/Snake/SnakeAnatomy.h`, `SnakePawn.cpp`, `SnakeFixtures.cpp` procedural mesh geometry | authored in this project for the realism rewrite | this project | project-owned | continuous snake and hollow fixtures; no external models |
+| `Content/SnakeSurface/*` (generation pending verification) | original `character-library/tools/build_snake_surfaces.py` | this project | project-owned | plaster, ceramic, wood, steel, cloth |
+| `Content/Characters/SnakeCast/**` (generation/integration in progress) | canonical Character Library roster: 14 distinct engine MetaHuman presets and optional grooms; same Epic content as below | Epic Games + project edits | Unreal Engine / MetaHuman terms | new nine-room cast; replaces mannequin visuals after validation |
+| SnakeCast per-character `Animation/Idle` and `Animation/Jog` (generation pending) | existing local Mixamo source clips below, retargeted per body by `finish_snake_cast.py` | Adobe Mixamo | same Mixamo terms as source clips below | new cast idle and retreat; no new external animation downloads |
 | `Content/Characters/Mannequins/**` (SKM_Manny_Simple, SKM_Quinn_Simple, animations, materials, physics asset) | `/data/UnrealEngine/Templates/TemplateResources/High/Characters/Content/Mannequins` (Epic Games UE 5.8 template resource) | Epic Games | Unreal Engine EULA (use within UE projects) | 13 of 14 victims (all except Maya) |
 | `/Engine/BasicShapes/{Cube,Sphere,Cylinder,Cone,Plane}.uasset` and `BasicShapeMaterial` | Unreal Engine 5.8.3 installation | Epic Games | Unreal Engine EULA | all level geometry |
 | `assets/snake_icon.png` | generated in this repo by `tools/make_icon.py` | this project | CC0 | desktop icon and launcher |

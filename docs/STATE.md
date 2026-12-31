@@ -1,5 +1,177 @@
 # State
 
+## Kitchen prototype — 2026-12-30
+
+- 15 characters. Priya wears a procedural sari over WorkwearV2; husband Ravi is a separate
+  assembled character. Kitchen only: rangoli, marigolds, spice tin, palak paneer, laptop,
+  Quickie Mart groceries, reaction camera, cartoon eyes and two-step swept retreat.
+  East wall: eight-armed Ganesha, offerings and incense with stylized static smoke.
+- Split HUD and bite use mouse yaw with assisted vertical targeting, 245 cm reach and
+  a named orange lock. Left click or Left Ctrl. Kitchen target is the ankle.
+- Across rooms a bite follows an animated attachment point for ten game seconds.
+  A previous bite records history, not immunity. A room contributes to progress only once.
+  While holding, further clicks and E are ignored. On release, face the target again.
+- `-SnakeDemoRoom=1 -SnakeKitchenCheck -SnakeShot -SnakeShotDelay=27.5` exercised two
+  pawn bites on Priya from normal emergence without relocating actors. Holds measured
+  10.009 and 10.012 seconds; extra click ignored; two bites, one room. Her grip tracks
+  the right hem. The test temporarily frames the statue during emergence.
+  See `captures/KitchenStatue.png`, `KitchenHold.png`, `KitchenRepeat.png`.
+  Earlier SDL disk output matched all three generated cues (correlation > .97); physical HDMI
+  playback not tested. `tools/make-kitchen-voices.py` uses local Flite SLT/RMS and NumPy.
+- `-SnakeGameplayCheck` passed 241 checks in nine rooms including blocked exits during
+  holds and release after 10.000–10.020 s (`Saved/Logs/hold_qa.log`). This test stages
+  positions and calls world rules directly; the kitchen check above exercises pawn scoring.
+
+## Sewer follow-up — 2026-12-30
+
+- Chase camera pivots above the snake, sweeps for walls/floor, and clears its lag history
+  after transitions. Normalized pitch avoids wrapping downward mouse movement upward.
+- All nine signed branches now have hollow 104 cm diameter sewer pipes with bolted rims,
+  recessed joints and a flat channel bed. Room entry is 50 cm past the wall centre.
+- Left click or Left Ctrl bites. The room HUD uses the actual target selector to show
+  BITE NOW when a target is in reach. Captures: `pipe_hall.png`, `pipe_hint.png`.
+- `-SnakeGameplayCheck -SnakeTunnelCheck` passed 230 checks, zero failures, including
+  nine correct room transitions via swept movement from staged approaches 320 cm before
+  each trigger. This does not test manual steering from the street. See `Saved/Logs/pipe_crossings.log`.
+
+## Active rewrite — 2026-12-29 (GPT-6 Astra)
+
+Richard commissioned a realistic rewrite, a varied new cast for every room and an
+animal-like snake. **Work in progress: initial build passes; visual QA found defects.**
+The old verified prototype below remains historical evidence, not proof of the new code.
+Acceptance and direction: `docs/REWRITE.md`. No Intruder changes or remote pushes.
+
+- Continuous anatomical snake source replaces the primitive chain. Shared standalone
+  geometry test passes: 100 cm profile, maximum sampled diameter 7.5987 cm, 61,632
+  triangles, closed manifold (all edges paired/opposite winding, Euler 2). UBSan run
+  passes with 49,152 explicit UE-handedness checks including both caps. Latest original
+  pigment/embedded-eye refinement compiled and captured in `captures/rewrite_detail_skin.png`:
+  black-side defect gone, scales and mottled color visible. Runtime length100.32cm,
+  maxstep.389cm,263supported/0unsupported, clearance.120cm. Motion/room tests pending.
+  `tools/test-snake-anatomy.cpp`; compiled executable under ignored `Saved/Tests/`.
+- ProceduralMeshComponent enabled. Added `-SnakeDetail` / `-SnakeDetailMotion` isolated
+  capture stage; these need UE build/runtime verification.
+- Canonical 14-person roster and resumable MetaHuman builder live in sibling
+  `character-library/tools/snake_cast_roster.json` and `build_snake_cast.py`.
+  `tools/sync_cast_roster.py` generates `Source/Snake/SnakeCastRoster.h`.
+  New main characters: Arthur, Priya, Elena, Marcus, Lucia, Nia, Mei, Ingrid, Leon.
+  Companions: Kenji, Diego, Hugo, Owen, Samira. Maya source remains untouched.
+- Cast uses distinct face presets, 7 men/7 women, adult ages 27–67 and heights
+  157–188 cm. Authored backgrounds are fiction, not inferred preset demographics.
+  Locker room is now adult recreational sports rather than schoolchildren.
+- Cast loads only for the current room, releasing nested visual actors on exit;
+  bitten state persists by name. Startup reports **authored_victims**, not resident
+  actor count. Per-room log reports live actors.
+- Victim behavior changed to stationary startle then obstacle-tested flight; animation
+  switches to idle when blocked. Bite pauses then slows retreat, rather than instant
+  death/ragdoll. These changes still need gameplay/animation review.
+- Broad neutral ceiling lights and five original surface materials generated and copied.
+  Corrected Noise input pin to `World Position`; generation explicitly completed.
+- Arthur's MetaHuman build completed (manifest complete=true), and 292 runtime assets
+  including Common were copied into Snake. Animations and clothing remain unfinished.
+  Corrected clothing exporter is being runtime-tested; previous NullRHI attempt hit a
+  Python API error followed by a shutdown crash. Saved character assets remain intact.
+- Hollow procedural sinks, toilet and tub integrated; UE collision/render tests pending.
+- Rewrite C++ build PASSED with `-UsePrecompiled -NoEngineChanges -WaitMutex`.
+  Log: `Saved/Logs/rewrite_fresh_precompiled_build.log`; only Snake sources linked.
+  Earlier failures reused a stale source-engine action graph even with UsePrecompiled.
+  Backed up ONLY project `Intermediate/Build/Linux/x64/SnakeEditor/Development/Makefile.bin`
+  to `Makefile.before-precompiled.bin`, then regenerated it. Keep UsePrecompiled on future
+  builds. No engine source/content/binary changes and protection never disabled.
+- Arthur geometry export and runtime animation preparation now explicitly complete;
+  Idle 1.90s and Jog 2.57s match his target skeleton. Updated assets copied into Snake.
+  Fitted clothing is being authored against his exported actual mesh; appearance pending.
+- First detail capture FAILED: head spawn override and grounding descent polluted the
+  spine trail, producing an upright body and 78.821cm ring discontinuity. Anatomy fix
+  removes the override, excludes grounding correction from locomotion history, extends
+  support rays and clamps hit/miss continuity. Numerical reproduction matches original
+  runtime exactly; rebuilt detail capture `captures/rewrite_detail_fixed.png` confirms
+  continuous floor-level shape. Skin/eyes still too toy-like; anatomy agent refining them.
+  Black sides diagnosed as reversed UE triangle winding (outward normals correct).
+  Pawn/anatomy correction underway; lead reversed fixture indices AFTER normal generation.
+  New fixtures also need runtime render/collision validation after this correction.
+- Arthur Workwear creation and offline topology checks PASS; copied into Snake. Runtime
+  explicit clothing leader-pose setup compiled, but `captures/rewrite_Arthur_workwear.png`
+  still shows shoulder sleeve/arm mismatch and missing front trousers/shoe surfaces.
+  Cast agent diagnosing pose/bind and winding, not accepted. Full-body camera now fits.
+- Priya build+animation batch completed successfully; geometry exported and offline fitted
+  clothing test passed against her actual dimensions. Runtime assets copied into Snake.
+- Arthur WorkwearV2 rebuilt with UE winding parity and skeletal shoe-material usage.
+  Use `-SnakeWorkwearSuffix=WorkwearV2` to inspect it; default still Workwear pending QA.
+  `-SnakeClothingDebug` logs initial/after2s corrective-bone, raw-pose, required-bone,
+  postprocess instance/counter evidence. `SNAKE_STOCK_OUTFIT=1` selects original outfit.
+  Source diagnostics prove stock and generated garment weights match for sampled sleeves.
+  Stock/V2 runtime captures completed. V2 exterior surfaces now correct. Diagnostics
+  prove follower/postprocess operates: corrective bones required/evaluated, counters advance,
+  leader/identity attachment unchanged. Arm fault was retarget A/T-pose calibration:
+  exact chain mapping plus target ChainToChain alignment fixes it. Verified in
+  `captures/rewrite_Arthur_calibrated.png`: natural arms, sleeves follow. Default source
+  now selects WorkwearV2 (pending next compile); old version kept for comparison.
+- Snake motion capture completed without process error but moved outside useful studio
+  lighting. Harness now changed to bounded circle (pending rebuild) for useful frame checks.
+  Bounded-circle capture still clipped the body because camera offset was world-fixed;
+  camera now follows actor forward/right (pending compile). No smooth-motion claim yet.
+- Room0/1 captures completed. Reduced material noise and brighter neutral fills verified
+  in `captures/rewrite_room0_light.png`. Major emergence defect: straight vertical path
+  leaves head over toilet drain, then grounding drops it inside bore tofloor; tail remains
+  belowfloor. Anatomy agent owns Pawn + World EnterRoom-only multi-stage exit-path fix.
+- Priya calibrated-animation + fitted WorkwearV2 batch completed; full-body runtime
+  capture `captures/rewrite_Priya_calibrated.png` visually passes idle pose/outfit checks.
+  Two distinct bodies now verified. All lead background UE jobs collected; engine idle.
+  Remaining12 batch supports `--with-clothing`; none of remaining12 built yet.
+- Multi-stage emergence compiled and room0/1 exit captures completed; room0 returns to
+  sewer at8.2s successfully. AutoBite missed (0bites), NOT accepted. Added harness aiming
+  toward nearest live victim without teleport/range bypass (pending compile).
+- Snake-eye lowerhalf still black even outsidefixture: default10cm nearplane clips floor
+  from eyeheight~6cm. Added SceneCapture customnearclip0.5cm (pending visual verification).
+- Support spikes fixed: world-static+world-dynamic OBJECT queries exclude Pawn, reject
+  penetration/downward normals. room0_support.log verifies postemergence263supported,
+  zero unsupported, min/max.120cm. Nearclip0.5 also verified: lowerhalf floor now visible.
+- Movement patch compiled: capsule halfheight86 gives2cm clearance with visualoffset-88;
+  Elena center98 on10cm tray, Diego y220 clear ofbench; bounded floorfollow, backward
+  fallback, bittenreentry retreat. Arthur debug proves actual=requested motion, jog gating
+  and no floor block. AutoBite now misses because Arthur genuinely escaped; no hit-test
+  bypass. Need successful in-range bite/re-entry/remainingroom acceptance separately.
+- Remaining12 --with-clothing batch `bash-7a7d628a9618417d` COMPLETE exit0:
+  Elena Marcus Kenji Diego Lucia Hugo Nia Owen Mei Samira Ingrid Leon all passed build,
+  calibrated animations and clothing wrapper (Elena shower additions intentionally skipped).
+  Completed runtime cast and surfaces copied into Snake. Visual acceptance still pending.
+- Protected full-cast build passed. First attempt found QA UE_LOG macro needing braces
+  before else; corrected, rebuild exit0 (`Saved/Logs/rewrite_fullcast_build.log`).
+- Full14 portrait and nine-room rule run completed exit0. All14 portraits inspected;
+  assembled cast/idle poses pass, but simple shared outfits, trouser transition seams
+  and Leon's ochre scalp boundary remain visual limits. Cast agent reviewing scalp read-only.
+  Rule QA:221checks/0failures/9rooms/complete1. See `docs/REWRITE-QA.md` for exact scope.
+- All9 room screenshots and snake motion samples at3/5/8s completed and inspected.
+  Grounded continuous body and assembled moving cast visible; stills do not prove smoothness.
+  Room overview FAILED framing (too much ceiling, corner clipping). Cutaway-only ceiling/
+  near-wall hiding and elevated camera compiled; gameplay collision/visibility unchanged.
+- Cutaway compiled/captured in rooms0/3/5/8: full floor and all people visible, no ceiling
+  crop. Camera-only ceiling/near-wall hiding; gameplay collision/visibility unchanged.
+- Leon hair probes found TWO external360Waves keys; public get_slot_selection_data identifies
+  active appended None_1 variant. Source collection lacks BuiltData, so descriptors require
+  transient editor preview. Semantic comparator is references_same_asset + variation,
+  not Python struct==. No hair/skin assets changed; all failed probes collected.
+- Leon transient preview inspection completed successfully, job collected. Measured active
+  None_1 Hair.Melanin=.8000000119 ALREADY, Redness=.25, Whiteness0, highlights/ombre off.
+  The proposed light-default cause is DISPROVEN; setting .8 would be a no-op. No source
+  copy/save or hair/skin mutation performed. Baked scalp appearance remains a documented
+  cosmetic limitation; do NOT run obsolete fix_leon_hair.py. Engine idle; no active jobs.
+- Latest compiled source (runtime acceptance pending): lowered grout, wider room overview camera,
+  flush floor-drain markers, sequential `-SnakePortraitAll`, and `-SnakeGameplayCheck`.
+  GameMode now connects the QA entry point and skips conflicting demo timers.
+  QA uses normal room entry and 6.25s emergence waits, actual floor/cast wiring checks,
+  explicit TEST_PLACEMENT teleports for ordinary near/far bite and return rules,
+  exact bitten-name persistence on reentry, and final nine-room completion.
+  **A QA PASS does not verify navigation, chasing, animation quality or appearance.**
+  Every teleport and final summary records this limitation. Compiler/rule runtime passed.
+- Offline `tools/test-cast-layout.py` passes all14 identities/9rooms, support clearance
+  and separation from32 literal axis-aligned colliding cubes, including Elena tray and
+  Diego bench regressions. This excludes loop-created geometry, cylinders and fixtures;
+  it does not replace runtime collision checks.
+- Remaining: inspect all9 room/motion captures; moving garment/scalp review; actual
+  traversal/chasing/collision checks beyond teleport QA; final review/docs. No concurrent UE.
+
 **Updated: 2026-12-28 — playable prototype, verified offscreen and through the windowed
 desktop launcher. QA/realism process added; first blind review packet built and in
 review. Scale decision reconciled with the brief (D012).**
@@ -15,7 +187,7 @@ Read this first on every resume. The charter is `docs/CHARTER.md`; decisions are
   dumpster. Walking within 135 cm of the grate moves the snake into the sewer.
 - **Sewer hub**: a green corridor with **nine** tunnel mouths and nine 3D signs:
   TOILET, KITCHEN, SHOWER, LOCKER ROOM, RESTAURANT, HOTEL BATH, HOSPITAL, OFFICE,
-  MORGUE (the last one on the end wall). Walking within 115 cm of a mouth enters its room.
+  MORGUE (the last one on the end wall). Cross the opening to enter its room.
 - **Nine rooms**, each with a fixture the snake emerges from, 1–4 people, panic AI,
   a room camera and a split-screen view:
   1. Toilet — bite the man's ass; 2. Kitchen sink — bite the woman's nose;

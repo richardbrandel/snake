@@ -4,12 +4,15 @@
 # capture scratch
 *.tmp
 captures/*.tmp
+__pycache__/
+*.pyc
 
 # Unreal build products
 Binaries/
 Intermediate/
 Saved/
 DerivedDataCache/
+.run/
 .vs/
 *.sln
 *.opensdf
